@@ -1,0 +1,51 @@
+name: backend-ci
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install workspace dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Lint
+        working-directory: backend/functions
+        run: npm run lint
+
+      - name: Type-check
+        working-directory: backend/functions
+        run: npm run typecheck
+
+      - name: Unit tests
+        working-directory: backend/functions
+        run: npm run test:unit
+
+      - name: Build
+        working-directory: backend/functions
+        run: npm run build
+
+      - name: Emulator integration + rules tests
+        working-directory: backend
+        run: npx firebase-tools emulators:exec --project demo-nillu --only auth,firestore,functions,storage,pubsub,tasks "npm --prefix functions run seed && npm --prefix functions run test:integration"
+
+      - name: Deploy to dev
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        working-directory: backend
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: npx firebase-tools deploy --project dev --only firestore:rules,firestore:indexes,storage:rules,functions --token "$FIREBASE_TOKEN"

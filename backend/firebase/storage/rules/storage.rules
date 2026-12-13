@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Phase 0: default-deny skeleton. Paths are opened explicitly per Section 11
+// of the build guide (kyc/, lots/{lotId}/photos, gate/, invoices/).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@nillu/seed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo/test data and emulator loader scripts. See README for what belongs here.",
+  "dependencies": {
+    "firebase-admin": "14.6.0"
+  }
+}

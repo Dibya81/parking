@@ -1,0 +1,62 @@
+[
+  {
+    "id": "partner-demo-mall",
+    "legalName": "Brigade Metropolis Mall Pvt Ltd",
+    "sector": "mall",
+    "kycStatus": "verified",
+    "gstin": "29AAACB1234F1Z5",
+    "commissionBps": 1500,
+    "status": "active",
+    "razorpayAccountId": null
+  },
+  {
+    "id": "partner-demo-mlcp",
+    "legalName": "Koramangala MLCP Operators LLP",
+    "sector": "mlcp",
+    "kycStatus": "verified",
+    "gstin": "29AAACK5678G1Z2",
+    "commissionBps": 1500,
+    "status": "active",
+    "razorpayAccountId": null
+  },
+  {
+    "id": "partner-demo-metro",
+    "legalName": "BMRCL Parking Concessions",
+    "sector": "metro",
+    "kycStatus": "verified",
+    "gstin": "29AAACB9012H1Z8",
+    "commissionBps": 1000,
+    "status": "active",
+    "razorpayAccountId": null
+  },
+  {
+    "id": "partner-demo-office",
+    "legalName": "Whitefield Tech Park Facilities",
+    "sector": "office",
+    "kycStatus": "verified",
+    "gstin": "29AAACW3456I1Z1",
+    "commissionBps": 1500,
+    "status": "active",
+    "razorpayAccountId": null
+  },
+  {
+    "id": "partner-demo-apartment",
+    "legalName": "Indiranagar Residents Welfare Assoc.",
+    "sector": "apartment",
+    "kycStatus": "verified",
+    "gstin": null,
+    "commissionBps": 1500,
+    "status": "active",
+    "razorpayAccountId": null
+  },
+  {
+    "id": "partner-demo-plot",
+    "legalName": "Ramesh Gowda (private plot owner)",
+    "sector": "plot",
+    "kycStatus": "verified",
+    "gstin": null,
+    "commissionBps": 1500,
+    "status": "active",
+    "razorpayAccountId": null
+  }
+]
