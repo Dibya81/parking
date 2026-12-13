@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu Ops — Refunds & disputes</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/console.css">
+<link rel="stylesheet" href="admin.css">
+<style>.tk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:1000px){.tk{grid-template-columns:1fr}}
+.ti{display:flex;gap:12px;padding:14px;border-radius:16px;cursor:pointer;border:1px solid transparent;transition:background .2s,border-color .2s;animation:fadeUp .5s var(--ease) both}
+.ti:hover{background:var(--paper)}.ti.sel{background:var(--paper);border-color:var(--ink)}
+.msg{max-width:80%;padding:12px 14px;border-radius:16px;font-size:14px;margin-bottom:10px;animation:fadeUp .4s var(--ease) both}
+.msg.u{background:var(--paper-2)}.msg.o{background:#FFD60A;color:#0E0E0C;margin-left:auto}
+.ev2{display:flex;gap:12px;font-size:13px;padding:8px 0;border-top:1px solid var(--line)}</style>
+</head>
+<body class="console admin" data-app="admin" data-screen="support">
+<div class="shell">
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="bar">
+    <h1>Refunds &amp; disputes</h1>
+    <span class="chip good"><span class="dot live"></span>All systems normal</span>
+    <span class="sp"></span>
+    <button class="cmdk" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search anything<span class="mono" style="margin-left:auto">⌘K</span></button>
+  </header>
+  <main class="content">
+    <section class="grid g4">
+      <div class="panel kpi"><div class="l">Open tickets</div><div class="v" data-count="3">3</div></div>
+      <div class="panel kpi" style="animation-delay:.05s"><div class="l">Median first reply</div><div class="v"><span data-count="4">4</span> min</div></div>
+      <div class="panel kpi" style="animation-delay:.1s"><div class="l">Refunds this week</div><div class="v" data-count="11840" data-prefix="₹">₹11,840</div><div class="d neg">0.6% of GMV</div></div>
+      <div class="panel kpi" style="animation-delay:.15s"><div class="l">Driver rating</div><div class="v">4.7</div></div>
+    </section>
+    <section class="tk">
+      <div class="panel" id="list"></div>
+      <div class="panel" id="detail" style="animation-delay:.08s"></div>
+    </section>
+  </main>
+</div>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="admin.js"></script>
+<script>(function(){var T=[{id:'T-2291',who:'Karthik S.',plate:'KA 03 NC 4402',t:'Charged twice for one booking',lot:'Rest House Rd multi-level',amt:68,ago:'18 min',m:['I paid by UPI and the money went twice. Please check.'],ev:['5:41 pm · UPI ₹68 captured','5:41 pm · UPI ₹68 captured again (duplicate)','5:58 pm · entry by plate']},
+{id:'T-2288',who:'Meera N.',plate:'KA 51 AF 0918',t:'Gate didn’t read my plate',lot:'100 Ft Rd basement',amt:0,ago:'42 min',m:['Waited 5 minutes at the gate, attendant had to let me in.'],ev:['6:02 pm · ANPR camera offline','6:07 pm · attendant QR check-in']},
+{id:'T-2281',who:'Imran A.',plate:'KA 02 ML 8847',t:'Lot was full when I arrived',lot:'Magrath Rd mall',amt:120,ago:'2 h',m:['Booked for 7 pm but the guard said full. Had to go elsewhere.'],ev:['6:55 pm · arrival detected nearby','7:01 pm · no entry recorded']}];
+var cur=0;function list(){document.getElementById('list').innerHTML='<div class="hd"><h2>Tickets</h2></div>'+T.map(function(t,i){return '<div class="ti'+(i===cur?' sel':'')+'" data-i="'+i+'" style="animation-delay:'+(i*0.06)+'s"><span class="dot" style="background:'+(t.amt?'#E0B400':'#B3261E')+';margin-top:7px;flex:none"></span><span style="flex:1;min-width:0"><b>'+t.t+'</b><br><span class="mute" style="font-size:13px">'+t.who+' · '+t.lot+'</span></span><span class="mono mute" style="font-size:11px">'+t.ago+'</span></div>';}).join('');}
+function det(){var t=T[cur];document.getElementById('detail').innerHTML='<div class="hd"><div><span class="mono mute" style="font-size:11px">'+t.id+'</span><h2 style="font-size:22px;letter-spacing:-.03em;margin-top:4px">'+t.t+'</h2></div><span class="plate">'+t.plate+'</span></div>'+t.m.map(function(x){return '<div class="msg u">'+x+'</div>';}).join('')+'<div id="reply"></div><div style="margin:14px 0 6px" class="mono mute">TIMELINE</div>'+t.ev.map(function(e){return '<div class="ev2">'+e+'</div>';}).join('')+'<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'+(t.amt?'<button class="btn sig sm" id="refund">Refund '+nillu.money(t.amt)+'</button>':'')+'<button class="btn ghost sm" id="reply2">Send apology + ₹50 credit</button><button class="btn ghost sm" onclick="nToast(\'Escalated to the lot partner\')">Escalate to partner</button></div>';
+var rf=document.getElementById('refund');if(rf)rf.onclick=function(){document.getElementById('reply').innerHTML='<div class="msg o">Refund of '+nillu.money(t.amt)+' started. It reaches your UPI in 1–2 working days. Sorry about this!</div>';nToast('Refund initiated · ticket resolved');};
+document.getElementById('reply2').onclick=function(){document.getElementById('reply').innerHTML='<div class="msg o">Sorry for the trouble, '+t.who.split(' ')[0]+'. We have added ₹50 credit to your Nillu wallet.</div>';nToast('Credit added');};}
+list();det();document.getElementById('list').addEventListener('click',function(e){var x=e.target.closest('.ti');if(!x)return;cur=+x.getAttribute('data-i');list();det();});})();</script>
+</body>
+</html>

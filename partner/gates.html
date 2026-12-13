@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu Partner — Gates</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/console.css">
+<style>.cam{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#1B1B18}
+.cam svg{position:absolute;inset:0;width:100%;height:100%}
+.box2{position:absolute;border:2px solid var(--signal);border-radius:4px;animation:lock 3.2s var(--ease) infinite}
+@keyframes lock{0%{opacity:0;transform:scale(1.4)}20%,80%{opacity:1;transform:none}100%{opacity:0}}
+.read{position:absolute;left:14px;bottom:14px;background:var(--signal);color:var(--ink);font-family:var(--mono);font-size:13px;padding:6px 10px;border-radius:6px;animation:fadeIn .4s both}
+.rec{position:absolute;right:14px;top:12px;font-family:var(--mono);font-size:11px;color:#fff;display:flex;gap:6px;align-items:center}
+.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#E5484D;animation:blink 1s steps(1) infinite}
+.car2{animation:carIn 3.2s var(--ease) infinite}
+@keyframes carIn{0%{transform:translateY(-70px)}25%,100%{transform:none}}
+.dev{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.bars2{display:flex;gap:2px;align-items:flex-end;height:14px}.bars2 i{width:3px;background:var(--good);border-radius:1px}</style>
+</head>
+<body class="console" data-app="partner" data-screen="gates">
+<div class="shell">
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="bar">
+    <h1>Gates & staff</h1>
+    <label class="sector"><span class="mono up mute" style="font-size:11px">Mode</span><select id="sector" aria-label="Sector mode"><option value="mall">Mall</option><option value="office">Office</option><option value="apartment">Apartment</option><option value="city">City lot</option></select></label>
+    <span class="sp"></span>
+    
+    <span class="cmdk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search plates, bookings<span class="mono" style="margin-left:auto">⌘K</span></span>
+  </header>
+  <main class="content">
+    <section class="grid g21">
+      <div class="panel">
+        <div class="hd"><div><h2>Entry 1 · number-plate camera</h2><span class="mono mute" style="font-size:11.5px">Simulated feed for the demo</span></div><span class="chip good"><span class="dot live"></span>0.4 s avg read</span></div>
+        <div class="cam" aria-label="Simulated gate camera with plate detection">
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="360" fill="#1B1B18"/><path d="M180 360 L280 0 H360 L460 360Z" fill="#2C2C28"/><path d="M320 0 V360" stroke="#FFD60A" stroke-dasharray="14 16" stroke-width="3"/>
+          <g class="car2"><rect x="232" y="150" width="176" height="190" rx="26" fill="#8C8A83"/><rect x="250" y="168" width="140" height="56" rx="10" fill="#3A3935"/><rect x="274" y="290" width="92" height="24" rx="3" fill="#F3F1EC"/><text x="320" y="307" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#0E0E0C" id="ptxt">KA 05 MX 2291</text></g>
+          <rect x="520" y="120" width="10" height="200" fill="#3A3935"/><rect x="380" y="116" width="150" height="10" fill="#FFD60A"><animateTransform attributeName="transform" type="rotate" values="0 525 121;0 525 121;80 525 121;80 525 121;0 525 121" keyTimes="0;.3;.45;.85;1" dur="3.2s" repeatCount="indefinite"/></rect></svg>
+          <div class="box2" style="left:41.5%;top:78%;width:17%;height:10%"></div>
+          <div class="read" id="read">KA 05 MX 2291 · Nillu booking ✓ · gate open</div>
+          <div class="rec">REC · ENTRY 1</div>
+        </div>
+      </div>
+      <div class="panel" style="animation-delay:.1s">
+        <div class="hd"><h2>Devices</h2><button class="btn ghost sm" onclick="nToast('Device pairing code: 482 913')">+ Pair device</button></div>
+        <div class="dev"><span class="dot live"></span><span style="flex:1"><b>Entry 1</b><br><span class="mute" style="font-size:13px">ANPR camera</span></span><span class="bars2"><i style="height:5px"></i><i style="height:9px"></i><i style="height:14px"></i></span></div>
+        <div class="dev"><span class="dot live"></span><span style="flex:1"><b>Entry 2</b><br><span class="mute" style="font-size:13px">FASTag reader</span></span><span class="bars2"><i style="height:5px"></i><i style="height:9px"></i><i style="height:14px"></i></span></div>
+        <div class="dev"><span class="dot live"></span><span style="flex:1"><b>Exit 1</b><br><span class="mute" style="font-size:13px">ANPR camera</span></span><span class="bars2"><i style="height:5px"></i><i style="height:9px"></i><i style="height:14px;background:var(--line-2)"></i></span></div>
+        <div class="dev"><span class="dot" style="background:var(--signal)"></span><span style="flex:1"><b>Attendant · Suresh</b><br><span class="mute" style="font-size:13px">Android · shift 2 pm – 10 pm</span></span><a class="chip" href="../attendant/index.html" style="text-decoration:none">Open app</a></div>
+      </div>
+    </section>
+    <section class="panel" style="animation-delay:.16s">
+      <div class="hd"><h2>Staff on shift</h2></div>
+      <div class="tbl"><table><thead><tr><th>Name</th><th>Role</th><th>Gate</th><th>Shift</th><th>Check-ins</th><th>Cash held</th></tr></thead><tbody>
+      <tr><td>Suresh K.</td><td>Attendant</td><td>Exit 1</td><td class="mono">2 pm – 10 pm</td><td class="mono" data-count="86">86</td><td class="mono">₹1,240</td></tr>
+      <tr><td>Manjunath R.</td><td>Supervisor</td><td>All</td><td class="mono">2 pm – 10 pm</td><td class="mono">—</td><td class="mono">₹0</td></tr>
+      <tr><td>Kavya S.</td><td>Attendant</td><td>Entry 2</td><td class="mono">6 am – 2 pm</td><td class="mono" data-count="112">112</td><td class="mono">₹940 · handed over</td></tr>
+      </tbody></table></div>
+    </section>
+  </main>
+</div>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="partner.js"></script>
+<script>(function(){var P=NILLU_DATA.plates,i=0;setInterval(function(){i=(i+1)%P.length;document.getElementById('ptxt').textContent=P[i];var r=document.getElementById('read');r.textContent=P[i]+(i%4===3?' · walk-in · ticket issued':' · Nillu booking ✓ · gate open');r.style.animation='none';r.offsetWidth;r.style.animation='';},3200);})();</script>
+</body>
+</html>

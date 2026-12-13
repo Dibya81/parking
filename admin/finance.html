@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu Ops — Finance</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/console.css">
+<link rel="stylesheet" href="admin.css">
+<style>.split{display:flex;height:44px;border-radius:12px;overflow:hidden;margin:16px 0 10px}
+.split div{display:flex;align-items:center;padding:0 12px;font-family:var(--mono);font-size:11.5px;transform-origin:left;animation:drawX 1.2s var(--ease) both;white-space:nowrap;overflow:hidden}</style>
+</head>
+<body class="console admin" data-app="admin" data-screen="finance">
+<div class="shell">
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="bar">
+    <h1>Finance</h1>
+    <span class="chip good"><span class="dot live"></span>All systems normal</span>
+    <span class="sp"></span>
+    <button class="cmdk" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search anything<span class="mono" style="margin-left:auto">⌘K</span></button>
+  </header>
+  <main class="content">
+    <section class="grid g4">
+      <div class="panel kpi glow"><div class="l">GMV · December to date</div><div class="v" data-count="14820000" data-prefix="₹">₹1,48,20,000</div><div class="d">sample data</div></div>
+      <div class="panel kpi" style="animation-delay:.05s"><div class="l">Nillu net revenue</div><div class="v" data-count="2518000" data-prefix="₹">₹25,18,000</div><div class="d">17% take rate</div></div>
+      <div class="panel kpi" style="animation-delay:.1s"><div class="l">Payouts pending</div><div class="v" data-count="612400" data-prefix="₹">₹6,12,400</div><div class="d">settle tomorrow 10 am</div></div>
+      <div class="panel kpi" style="animation-delay:.15s"><div class="l">GST collected</div><div class="v" data-count="453200" data-prefix="₹">₹4,53,200</div></div>
+    </section>
+    <section class="grid g21">
+      <div class="panel" style="animation-delay:.1s">
+        <div class="hd"><h2>Where each ₹100 of bookings goes</h2></div>
+        <div class="split"><div style="flex:75;background:#0E0E0C;color:#F3F1EC">Venue 75</div><div style="flex:13;background:#FFD60A;color:#0E0E0C;animation-delay:.15s">Commission 13</div><div style="flex:8;background:#8C8A83;color:#fff;animation-delay:.3s">Fee 8</div><div style="flex:4;background:#D9D6CE;color:#0E0E0C;animation-delay:.45s">PG 4</div></div>
+        <p class="mute" style="font-size:13.5px;margin:0">Illustrative split from the business-model assumptions: 15% commission plus a ₹8 driver fee on a ₹60 booking, before payment-gateway costs.</p>
+      </div>
+      <div class="panel" style="animation-delay:.16s"><div class="hd"><h2>Settlement batch</h2><span class="chip sig">Ready</span></div><div class="kpi"><div class="l">39 partners · tomorrow 10 am</div><div class="v" data-count="612400" data-prefix="₹">₹6,12,400</div></div><button class="btn sig" style="margin-top:12px" onclick="nToast('Batch approved · Razorpay Route payouts queued')">Approve batch</button></div>
+    </section>
+    <section class="panel" style="animation-delay:.2s">
+      <div class="hd"><h2>Top partners this month</h2></div>
+      <div class="tbl"><table><thead><tr><th>Partner</th><th>Sector</th><th>Bookings</th><th>GMV</th><th>Nillu revenue</th><th>Payout status</th></tr></thead><tbody>
+        <tr class="new"><td><b>Hebbal Central Mall</b></td><td>Mall</td><td class="mono">8,412</td><td class="mono">₹38,40,000</td><td class="mono">₹6,52,800</td><td><span class="chip good">Paid T+1</span></td></tr>
+        <tr class="new" style="animation-delay:.05s"><td><b>Gandhinagar MLCP</b></td><td>City lot</td><td class="mono">6,120</td><td class="mono">₹22,10,000</td><td class="mono">₹3,75,700</td><td><span class="chip good">Paid T+1</span></td></tr>
+        <tr class="new" style="animation-delay:.1s"><td><b>Rest House Rd multi-level</b></td><td>MLCP</td><td class="mono">4,980</td><td class="mono">₹17,30,000</td><td class="mono">₹2,94,100</td><td><span class="chip good">Paid T+1</span></td></tr>
+        <tr class="new" style="animation-delay:.15s"><td><b>Bellandur Tech Park B</b></td><td>Office</td><td class="mono">2,210</td><td class="mono">₹9,80,000</td><td class="mono">₹1,66,600</td><td><span class="chip sig">Tomorrow</span></td></tr>
+      </tbody></table></div>
+    </section>
+  </main>
+</div>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="admin.js"></script>
+<script></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu Ops — Partner approvals</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/console.css">
+<link rel="stylesheet" href="admin.css">
+<style>.funnel{display:flex;gap:6px;align-items:flex-end;height:120px}
+.funnel div{flex:1;border-radius:8px 8px 0 0;background:#E2DFD7;position:relative;transform-origin:bottom;animation:growY 1s var(--ease) both}
+.funnel div.y{background:#FFD60A}
+.funnel span{position:absolute;left:10px;top:8px;font-family:var(--mono);font-size:11px}
+.queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.kyc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;transition:transform .5s var(--ease),opacity .5s;animation:fadeUp .6s var(--ease) both}
+.kyc.go{transform:translateX(60px) rotate(3deg);opacity:0}
+.kyc.no{transform:translateX(-60px) rotate(-3deg);opacity:0}
+.ck{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:13.5px}
+.ck i{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;flex:none}
+.ck i.y{background:var(--good-soft);color:var(--good)}.ck i.n{background:var(--signal-soft);color:var(--signal-ink)}
+.ph{height:96px;border-radius:12px;background:repeating-linear-gradient(-45deg,#EDEAE3 0 10px,#F6F4EF 10px 20px);margin:12px 0;display:flex;align-items:flex-end;padding:8px;font-family:var(--mono);font-size:10.5px;color:#8C8A83}</style>
+</head>
+<body class="console admin" data-app="admin" data-screen="partners">
+<div class="shell">
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="bar">
+    <h1>Partner approvals</h1>
+    <span class="chip good"><span class="dot live"></span>All systems normal</span>
+    <span class="sp"></span>
+    <button class="cmdk" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search anything<span class="mono" style="margin-left:auto">⌘K</span></button>
+  </header>
+  <main class="content">
+    <section class="grid g21">
+      <div class="panel">
+        <div class="hd"><h2>Supply pipeline · Bengaluru</h2><span class="mono mute" style="font-size:11.5px">Sample numbers</span></div>
+        <div class="funnel"><div style="height:100%"><span>Leads 212</span></div><div style="height:62%;animation-delay:.1s"><span>Signed 131</span></div><div style="height:38%;animation-delay:.2s"><span>Verified 52</span></div><div class="y" style="height:30%;animation-delay:.3s"><span style="color:#0E0E0C">Live 39</span></div></div>
+      </div>
+      <div class="panel" style="animation-delay:.08s"><div class="kpi"><div class="l">Median time to go live</div><div class="v"><span data-count="41">41</span> h</div><div class="d">target 48 h</div></div></div>
+    </section>
+    <section>
+      <div class="between" style="margin-bottom:12px"><h2 style="margin:0;font-size:18px">Waiting for review</h2><span class="mono mute" id="left">5 in queue</span></div>
+      <div class="queue" id="queue"></div>
+    </section>
+  </main>
+</div>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="admin.js"></script>
+<script>(function(){var Q=[['Lakeview Residency','Apartment · HSR Layout','46 spare bays · RWA letter',[1,1,0]],['Bellandur Tech Park · Tower B','Office · ORR','210 bays after 7 pm',[1,1,1]],['Prakash Hegde','Driveway · Indiranagar','1 car · near metro',[1,0,1]],['Sri Ganesh Lodge','Hotel · Gandhinagar','14 bays',[1,1,0]],['St Joseph’s parking ground','Institution · Richmond Town','Weekends, 80 bays',[0,1,1]]];
+var q=document.getElementById('queue'),n=Q.length;
+q.innerHTML=Q.map(function(x,i){var c=['KYC & bank','Site photos','Gate check'];return '<article class="kyc" style="animation-delay:'+(i*0.06)+'s"><div class="between"><span class="chip">'+x[1].split(' · ')[0]+'</span><span class="mono mute" style="font-size:11px">'+(6+i*7)+' h ago</span></div><h3 style="margin:10px 0 2px;font-size:19px;letter-spacing:-.03em">'+x[0]+'</h3><span class="mute" style="font-size:13.5px">'+x[1].split(' · ')[1]+' · '+x[2]+'</span><div class="ph">site photo</div>'+c.map(function(t,k){return '<div class="ck"><i class="'+(x[3][k]?'y':'n')+'">'+(x[3][k]?'✓':'!')+'</i>'+t+(x[3][k]?'':' · pending')+'</div>';}).join('')+'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn sig sm" data-a="go">Approve &amp; go live</button><button class="btn ghost sm" data-a="no">Ask for more</button></div></article>';}).join('');
+q.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var card=b.closest('.kyc'),a=b.getAttribute('data-a');card.classList.add(a);setTimeout(function(){card.remove();n--;document.getElementById('left').textContent=n+' in queue';},500);nToast(a==='go'?'Approved · listing live in 5 min':'Request sent to partner on WhatsApp');});})();</script>
+</body>
+</html>

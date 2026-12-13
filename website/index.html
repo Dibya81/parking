@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu — Park before you leave home</title>
+<meta name="description" content="Book guaranteed parking for your car or bike across Bengaluru.">
+<link rel="stylesheet" href="../assets/css/base.css">
+<style>
+/* ---------- header ---------- */
+.hd{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.hd.solid{background:rgba(243,241,236,.86);backdrop-filter:blur(12px);border-color:var(--line)}
+.hd .in{max-width:1360px;margin:0 auto;padding:0 32px;height:68px;display:flex;align-items:center;gap:28px}
+.logo{font-weight:700;font-size:23px;letter-spacing:-.045em;text-decoration:none}
+.logo i{font-style:normal;color:#E0B400}
+.hd nav{margin-left:auto;display:flex;gap:26px;align-items:center;font-size:15px}
+.hd nav a:not(.btn){text-decoration:none;position:relative}
+.hd nav a:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+.hd nav a:not(.btn):hover::after{transform:scaleX(1);transform-origin:left}
+.prog{position:absolute;left:0;bottom:-1px;height:2px;background:var(--signal);width:100%;transform-origin:left;transform:scaleX(0)}
+@media (max-width:760px){.hd nav a:not(.btn){display:none}.hd .coords{display:none}}
+
+/* ---------- 3D world ---------- */
+.world{position:relative;height:420vh;background:var(--paper)}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(243,241,236,.92) 0%,rgba(243,241,236,.55) 30%,rgba(243,241,236,0) 55%)}
+.hero-copy,.caps,.search,.chapters{z-index:2}
+.hero-copy{position:absolute;left:0;right:0;top:0;padding:112px 32px 0;max-width:1360px;margin:0 auto;pointer-events:none;transition:opacity .4s,transform .6s var(--ease)}
+.hero-copy.gone{opacity:0;transform:translateY(-30px)}
+.hero-copy h1{margin:0;font-size:clamp(44px,6.4vw,104px);line-height:.88;letter-spacing:-.058em;font-weight:600}
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.04em}
+.w>span{display:inline-block;animation:rise 1s var(--ease) both}
+.hero-copy .kick{display:flex;gap:18px;margin-bottom:34px;color:var(--mute)}
+.hero-copy .lede{margin:24px 0 0;max-width:420px;font-size:17px;color:var(--ink-2);animation:fadeUp 1s .6s var(--ease) both}
+.search{pointer-events:auto;position:absolute;left:0;right:0;margin:0 auto;bottom:84px;width:min(760px,calc(100% - 40px));display:grid;grid-template-columns:1.5fr 1fr auto;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:1px solid var(--ink);border-radius:999px;overflow:hidden;animation:fadeUp 1s .8s var(--ease) both;transition:opacity .4s}
+.search.gone{opacity:0!important;pointer-events:none;transform:translateY(20px)!important}
+.search label{padding:12px 24px;display:flex;flex-direction:column;gap:2px;color:var(--mute)}
+.search label+label{border-left:1px solid var(--line)}
+.search input{border:0;outline:0;background:transparent;font-size:17px;font-weight:500;padding:0;width:100%}
+.search a{background:var(--signal);display:flex;align-items:center;padding:0 28px;font-weight:600;text-decoration:none;white-space:nowrap}
+@media (max-width:640px){.search{grid-template-columns:1fr auto}.search label+label{display:none}}
+
+.caps{position:absolute;left:32px;bottom:110px;width:min(560px,calc(100% - 64px));pointer-events:none}
+.cap{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.cap.on{opacity:1;transform:none}
+.cap .n{color:var(--mute);margin-bottom:14px}
+.cap p{margin:0;font-size:clamp(26px,2.7vw,40px);line-height:1;letter-spacing:-.04em;font-weight:600}
+.cap p em{font-style:normal;color:var(--mute-2)}
+.cap p b{font-weight:600;background:linear-gradient(transparent 62%,var(--signal) 62%)}
+.cap small{display:block;margin-top:16px;color:var(--mute)}
+.cap .btn{pointer-events:auto;margin-top:24px}
+.chapters{position:absolute;right:32px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;pointer-events:none}
+.chapters div{display:flex;align-items:center;gap:10px;justify-content:flex-end;color:var(--mute-2);transition:color .3s}
+.chapters div::after{content:"";width:18px;height:1px;background:currentColor;transition:width .4s var(--ease)}
+.chapters div.on{color:var(--ink)}.chapters div.on::after{width:42px}
+@media (max-width:760px){.chapters{display:none}}
+.hint{position:absolute;left:50%;top:calc(100% - 132px);transform:translateX(-50%);color:var(--mute);display:none}
+
+/* ---------- sections ---------- */
+.wrap{max-width:1360px;margin:0 auto;padding:0 32px}
+.sec{padding:120px 0}
+.label{color:var(--mute);margin:0 0 28px;display:flex;gap:14px}
+.h2{margin:0;font-size:clamp(34px,4.4vw,70px);line-height:.92;letter-spacing:-.052em;font-weight:600}
+.h2 .g{color:var(--mute-2)}
+.rule{height:1px;background:var(--ink);transform-origin:left;transform:scaleX(0);transition:transform 1.4s var(--ease-io)}
+.rule.on{transform:scaleX(1)}
+
+.ticker{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;background:var(--paper)}
+.ticker>div{display:inline-flex;gap:56px;padding:16px 0;animation:marquee 42s linear infinite;color:var(--ink-2)}
+.ticker span::before{content:"● ";color:var(--good)}
+.ticker span.full::before{color:var(--bad)}
+
+.para{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:72px;margin-top:64px}
+@media (max-width:900px){.para{grid-template-columns:1fr}}
+.stat{font-size:clamp(42px,4.2vw,64px);font-weight:600;letter-spacing:-.055em;line-height:1}
+.bays{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.bay{aspect-ratio:1/1.7;border:2px solid var(--ink);border-radius:4px;transition:background .5s var(--ease),transform .5s var(--ease)}
+.bay.t{background:var(--ink)}
+.bay.f{border-color:#E0B400;background:var(--signal-soft)}
+.bays.go .bay.f{animation:pulseBay 2.4s ease-in-out infinite}
+@keyframes pulseBay{50%{background:var(--signal)}}
+
+.hz{position:relative;height:300vh;background:var(--paper-2)}
+.hz .pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.track{display:flex;gap:24px;padding:0 32px;width:max-content;will-change:transform}
+.step{width:min(420px,80vw);height:420px;background:var(--card);border-radius:var(--r-l);padding:32px;display:flex;flex-direction:column;border:1px solid var(--line)}
+.step.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.step .mid{margin:auto 0}
+.step p{margin:0;font-size:18px;color:var(--ink-2)}
+.step.dark p{color:#C9C6BE}
+.caret{animation:blink 1s steps(1) infinite;color:#E0B400}
+.lotrow{display:flex;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;transition:transform .3s var(--ease)}
+.lotrow.pick{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ringpay{position:relative;width:72px;height:72px}
+.ringpay span{position:absolute;inset:0;border-radius:50%}
+.ringpay .p{background:var(--signal);animation:ping 1.8s ease-out infinite}
+.ringpay .c{background:var(--ink);color:var(--signal);display:flex;align-items:center;justify-content:center}
+.boom{position:absolute;right:46px;top:30px;width:220px;height:12px;background:repeating-linear-gradient(90deg,var(--signal) 0 24px,var(--paper) 24px 48px);transform-origin:214px 6px;animation:boom 3.6s ease-in-out infinite}
+@keyframes boom{0%,30%{transform:rotate(0)}55%,85%{transform:rotate(-80deg)}100%{transform:rotate(0)}}
+
+.zone{display:grid;grid-template-columns:80px 1fr auto auto;gap:24px;align-items:center;padding:24px 14px;border-top:1px solid var(--ink);text-decoration:none;position:relative;overflow:hidden;isolation:isolate}
+.zone::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease);z-index:-1}
+.zone:hover{color:var(--paper)}.zone:hover::before{transform:scaleY(1)}
+.zone .nm{font-size:clamp(22px,2.5vw,38px);letter-spacing:-.045em;font-weight:500;transition:transform .5s var(--ease)}
+.zone:hover .nm{transform:translateX(16px)}
+.zone.next{color:var(--mute-2)}
+@media (max-width:700px){.zone{grid-template-columns:40px 1fr}.zone .mono:nth-child(n+3){display:none}}
+
+.dark{background:var(--ink);color:var(--paper)}
+.clip{clip-path:inset(0 100% 0 0);transition:clip-path 1.4s var(--ease-io)}
+.clip.on{clip-path:inset(0 0 0 0)}
+.owners li{padding:16px 0;border-top:1px solid var(--night-3);display:flex;justify-content:space-between;gap:16px}
+.owners li:last-child{border-bottom:1px solid var(--night-3)}
+
+.word{font-size:clamp(96px,17vw,260px);font-weight:700;letter-spacing:-.075em;line-height:.76;overflow:hidden}
+.word span{display:inline-block;transform:translateY(100%);transition:transform 1.2s var(--ease)}
+.word.on span{transform:none}
+.word span:nth-child(2){transition-delay:.06s}.word span:nth-child(3){transition-delay:.12s}.word span:nth-child(4){transition-delay:.18s}.word span:nth-child(5){transition-delay:.24s}.word span:nth-child(6){transition-delay:.3s}
+.foot a{text-decoration:none}.foot a:hover{text-decoration:underline}
+</style>
+</head>
+<body data-app="website">
+
+<header class="hd" id="hd">
+  <div class="in">
+    <a class="logo" href="index.html">nillu<i>.</i></a>
+    <span class="mono mute coords">BLR 12.97°N 77.59°E</span>
+    <nav>
+      <a href="../driver/results.html">Find parking</a>
+      <a href="business.html">For owners</a>
+      <a href="#how">How it works</a>
+      <a class="btn sm" href="../driver/index.html">Open app</a>
+    </nav>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<!-- (01) 3D story -->
+<section class="world" id="world" aria-label="A drive through Bengaluru">
+  <div class="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <div class="hero-copy" id="heroCopy">
+      <div class="kick mono up"><span>(00)</span><span>Parking, booked ahead</span><span>Bengaluru first</span></div>
+      <h1><span class="w"><span>Park</span></span> <span class="w"><span style="animation-delay:.07s">before</span></span><br><span class="w"><span style="animation-delay:.14s">you</span></span> <span class="w"><span style="animation-delay:.21s">leave</span></span> <span style="white-space:nowrap"><span class="w"><span style="animation-delay:.28s;color:var(--mute-2)">home</span></span><span class="w"><span style="animation-delay:.35s;color:#E0B400">.</span></span></span></h1>
+      <p class="lede">Guaranteed spots for cars and bikes at malls, metro lots, car parks and offices across the city.</p>
+    </div>
+
+    <form class="search" id="search" action="../driver/results.html">
+      <label class="mono up">Where<input name="q" value="Brigade Road" aria-label="Where are you going"></label>
+      <label class="mono up">When<input value="Today · 6–8 pm" aria-label="When"></label>
+      <a href="../driver/results.html">Find a spot →</a>
+    </form>
+
+    <div class="caps" aria-live="polite">
+      <div class="cap" data-c="1"><div class="n mono up">(01) 6:42 pm · Brigade Road</div><p>One lap.<br><em>Two. Three.</em></p><small class="mono">Drivers report 15–20 minutes to cross a 250 m stretch.</small></div>
+      <div class="cap" data-c="2"><div class="n mono up">(02) 300 metres away</div><p>A free bay.<br><em>Nobody can see it.</em></p><small class="mono">City car parks sit half empty after dark.</small></div>
+      <div class="cap" data-c="3"><div class="n mono up">(03) Booked on Nillu</div><p><b>Slot B-14</b> held.<br><em>Gate opens on your plate.</em></p></div>
+      <div class="cap" data-c="4"><div class="n mono up">(04) Parked</div><p>Under 30 seconds<br><em>to book. Zero laps.</em></p><a class="btn sig" href="../driver/index.html">Try the app →</a></div>
+    </div>
+
+    <div class="chapters mono up" aria-hidden="true">
+      <div data-ch="0">Arrive</div><div data-ch="1">Circle</div><div data-ch="2">Discover</div><div data-ch="3">Book</div><div data-ch="4">Park</div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker mono up" aria-label="Sample live availability">
+  <div>
+    <span>Rest House Rd MLCP — car 18 / bike 42</span><span>Koramangala 5th Block — car 9 / bike 31</span><span>100 Ft Rd, Indiranagar — car 4 / bike 12</span><span>Freedom Park MLCP — car 212 / bike 300</span><span>HSR Sector 2 — car 6 / bike 20</span><span class="full">Church Street — full</span>
+    <span>Rest House Rd MLCP — car 18 / bike 42</span><span>Koramangala 5th Block — car 9 / bike 31</span><span>100 Ft Rd, Indiranagar — car 4 / bike 12</span><span>Freedom Park MLCP — car 212 / bike 300</span><span>HSR Sector 2 — car 6 / bike 20</span><span class="full">Church Street — full</span>
+  </div>
+</div>
+
+<!-- (02) paradox -->
+<section class="sec">
+  <div class="wrap">
+    <p class="label mono up reveal"><span>(02)</span><span>The paradox</span></p>
+    <h2 class="h2 reveal">The city is full.<br><span class="g">The lots aren't.</span></h2>
+    <div class="rule reveal" style="margin-top:64px"></div>
+    <div class="para">
+      <div style="display:flex;flex-direction:column;gap:44px">
+        <div class="reveal"><div class="stat"><span data-count="1.28" data-dec="2">1.28</span> cr</div><p class="mono up mute" style="margin:10px 0 0">Vehicles registered in Bengaluru, June 2026</p></div>
+        <div class="reveal d1"><div class="stat">~<span data-count="2100">2,100</span></div><p class="mono up mute" style="margin:10px 0 0">New vehicles a day, FY 2025–26</p></div>
+        <div class="reveal d2"><div class="stat">₹<span data-count="80">80</span> cr</div><p class="mono up mute" style="margin:10px 0 0">Freedom Park MLCP — 600 cars, 750 bikes, often empty after dark</p></div>
+        <p class="reveal d3" style="margin:0;font-size:19px;color:var(--ink-2);max-width:440px">Drivers circle full streets while paid lots a few hundred metres away sit empty, because nobody can see them or book them.</p>
+      </div>
+      <div class="reveal">
+        <div class="bays" id="bays" role="img" aria-label="Street bays filling up while a nearby lot stays free"></div>
+        <div class="mono up mute" style="display:flex;gap:28px;margin-top:18px"><span>■ Street — taken</span><span style="color:var(--signal-ink)">□ Lot nearby — free</span></div>
+        <p class="mono mute" style="margin-top:28px">Sources: Transport Dept via Business Today (Jul 2026); News Karnataka (Apr 2026); Deccan Herald.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- (03) horizontal steps -->
+<section class="hz" id="how">
+  <div class="pin">
+    <div class="wrap" style="width:100%;display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:44px">
+      <h2 class="h2" style="font-size:clamp(32px,3.8vw,60px)">So we built<br>the missing piece.</h2>
+      <p class="mono up mute">(03) Four steps · about 30 seconds →</p>
+    </div>
+    <div class="track" id="track">
+      <article class="step"><span class="mono up mute">01 — Search</span>
+        <div class="mid" style="border-bottom:2px solid var(--ink);padding-bottom:12px;font-size:28px;letter-spacing:-.03em;font-weight:500">Commercial Street<span class="caret">|</span></div>
+        <p>Where you're going, car or bike, and how long you'll stay.</p></article>
+      <article class="step"><span class="mono up mute">02 — Compare</span>
+        <div class="mid">
+          <div class="lotrow pick"><span>Rest House Rd MLCP</span><span class="mono">₹30/h · 4 min</span></div>
+          <div class="lotrow"><span>Museum Rd basement</span><span class="mono">₹40/h · 6 min</span></div>
+          <div class="lotrow" style="color:var(--mute-2)"><span>Church Street</span><span class="mono">FULL</span></div>
+        </div>
+        <p>Live free spots, price per hour and walking time.</p></article>
+      <article class="step"><span class="mono up mute">03 — Book</span>
+        <div class="mid" style="display:flex;align-items:center;gap:18px">
+          <div class="ringpay"><span class="p"></span><span class="c"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+          <div><div style="font-size:32px;font-weight:600;letter-spacing:-.03em">₹60 paid</div><div class="mono up mute">UPI · slot B-14 held</div></div>
+        </div>
+        <p>The price you see is the price you pay. Your slot waits 15 minutes past start.</p></article>
+      <article class="step dark"><span class="mono up" style="color:var(--mute-2)">04 — Drive in</span>
+        <div class="mid" style="position:relative;height:130px">
+          <div class="mono" style="position:absolute;left:0;bottom:0;background:var(--paper);color:var(--ink);padding:10px 14px;border-radius:6px;font-size:22px">KA 05 MX 2291</div>
+          <div style="position:absolute;right:40px;bottom:0;width:12px;height:96px;background:var(--night-3)"></div>
+          <div class="boom"></div>
+        </div>
+        <p>The gate reads your plate or FASTag. No ticket, no cash, no change.</p></article>
+      <article class="step" style="background:var(--signal);border-color:var(--signal)"><span class="mono up">05 — And then</span>
+        <div class="mid" style="font-size:32px;line-height:1.05;letter-spacing:-.04em;font-weight:600">Extend from your phone. Receipt on WhatsApp.</div>
+        <a class="btn" href="../driver/index.html" style="align-self:flex-start">Open the driver app →</a></article>
+    </div>
+  </div>
+</section>
+
+<!-- (04) zones -->
+<section class="sec">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:48px">
+      <h2 class="h2 reveal" style="font-size:clamp(32px,3.8vw,60px)">Where we start.</h2>
+      <p class="mono up mute reveal">(04) Launch zones</p>
+    </div>
+    <a class="zone reveal" href="../driver/results.html"><span class="mono">01</span><span class="nm">MG Road &amp; Brigade Road</span><span class="mono up">12 lots</span><span class="chip sig">Live</span></a>
+    <a class="zone reveal" href="../driver/results.html"><span class="mono">02</span><span class="nm">Koramangala &amp; HSR Layout</span><span class="mono up">18 lots</span><span class="chip sig">Live</span></a>
+    <a class="zone reveal" href="../driver/results.html"><span class="mono">03</span><span class="nm">Indiranagar</span><span class="mono up">9 lots</span><span class="chip sig">Live</span></a>
+    <div class="zone next reveal"><span class="mono">04</span><span class="nm">Whitefield, ORR &amp; metro park-and-ride</span><span class="mono up">Phase 2</span><span class="chip">Next</span></div>
+    <div class="zone next reveal" style="border-bottom:1px solid var(--ink)"><span class="mono">05</span><span class="nm">Gandhinagar, Majestic &amp; Chickpet</span><span class="mono up">Phase 2</span><span class="chip">Next</span></div>
+  </div>
+</section>
+
+<!-- (05) owners -->
+<section class="dark">
+  <div class="wrap sec" style="display:flex;flex-wrap:wrap;gap:64px;align-items:end">
+    <div style="flex:2 1 600px;min-width:0">
+      <p class="label mono up" style="color:var(--mute-2)"><span>(05)</span><span>For parking owners</span></p>
+      <h2 class="h2 clip reveal-clip">Empty slots<br>are lost rent<span style="color:var(--signal)">.</span></h2>
+    </div>
+    <div style="flex:1 1 360px;min-width:0">
+      <ul class="owners mono up" style="list-style:none;margin:0 0 32px;padding:0;color:#C9C6BE">
+        <li class="reveal"><span>Malls</span><span>visitor · tenant · staff</span></li>
+        <li class="reveal d1"><span>Offices</span><span>evenings · weekends</span></li>
+        <li class="reveal d2"><span>Apartments</span><span>RWA-approved spares</span></li>
+        <li class="reveal d3"><span>City lots</span><span>MLCP · metro</span></li>
+        <li class="reveal d4"><span>Plots &amp; driveways</span><span>list in 5 min</span></li>
+      </ul>
+      <a class="btn sig" href="business.html">List your space →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap foot" style="padding-top:110px;padding-bottom:40px">
+  <div style="display:flex;flex-wrap:wrap;gap:40px 72px;margin-bottom:80px">
+    <div style="display:flex;flex-direction:column;gap:10px"><span class="mono up mute">Drivers</span><a href="../driver/results.html">Find parking</a><a href="../driver/passes.html">Monthly passes</a><a href="../driver/bookings.html">My bookings</a></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span class="mono up mute">Owners</span><a href="business.html">List your space</a><a href="../partner/index.html">Partner console</a><a href="../partner/host.html">Host app</a></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span class="mono up mute">Company</span><span>About</span><span>Blog — the 2026 parking rules, explained</span><span>Terms · Privacy · Refunds</span></div>
+    <div style="margin-left:auto;display:flex;flex-direction:column;gap:10px"><span class="mono up mute">Language</span><span>ಕನ್ನಡ · English · हिंदी</span></div>
+  </div>
+  <div class="word" id="word" aria-label="nillu"><span>n</span><span>i</span><span>l</span><span>l</span><span>u</span><span style="color:#E0B400">.</span></div>
+  <p class="mono up mute" style="margin:36px 0 70px">© 2026 Nillu · Made in Bengaluru · Lot data on this page is sample data</p>
+</footer>
+
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="world.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  // header + page progress
+  var hd = $('#hd'), prog = $('#prog');
+  function onScroll() {
+    var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    prog.style.transform = 'scaleX(' + (h > 0 ? y / h : 0) + ')';
+    hd.classList.toggle('solid', y > innerHeight * 3.6);
+    hz();
+  }
+  // bay grid: street fills, lot stays free
+  var bays = $('#bays'), free = [28,29,30,31,40,41,42,43,52,53,54,55], html = '';
+  for (var i = 0; i < 72; i++) html += '<div class="bay' + (free.indexOf(i) > -1 ? ' f' : '') + '"></div>';
+  bays.innerHTML = html;
+  var bayEls = bays.querySelectorAll('.bay:not(.f)'), filled = false;
+  new IntersectionObserver(function (en) {
+    if (!en[0].isIntersecting || filled) return; filled = true;
+    var order = Array.prototype.slice.call(bayEls).sort(function () { return Math.random() - .5; });
+    order.forEach(function (b, k) { setTimeout(function () { b.classList.add('t'); }, nillu.reduce ? 0 : 30 * k); });
+    setTimeout(function () { bays.classList.add('go'); }, nillu.reduce ? 0 : 30 * order.length + 200);
+  }, { threshold: .4 }).observe(bays);
+  // horizontal pinned track
+  var sec = $('#how'), track = $('#track');
+  function hz() {
+    var r = sec.getBoundingClientRect(), total = sec.offsetHeight - innerHeight;
+    var p = Math.min(1, Math.max(0, -r.top / total));
+    var max = track.scrollWidth - innerWidth + 64;
+    track.style.transform = 'translateX(' + (-p * Math.max(0, max)) + 'px)';
+  }
+  // clip + wordmark reveals
+  var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { threshold: .35 });
+  document.querySelectorAll('.clip,#word,.rule').forEach(function (el) { io.observe(el); });
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+})();
+</script>
+</body>
+</html>

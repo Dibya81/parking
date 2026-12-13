@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu Partner — Dashboard</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/console.css">
+<style>
+.floor{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+.floor i{aspect-ratio:1/1.6;border-radius:3px;background:var(--ink);transition:background .6s var(--ease),transform .4s var(--ease)}
+.floor i.f{background:var(--paper-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+.floor i.b{background:var(--signal)}
+.floor i.flip{transform:scale(.8)}
+.aisle{grid-column:1/-1;height:18px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.2em}
+.legend{display:flex;gap:16px;font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:14px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--ink)}
+.legend .lf::before{background:var(--paper-2);box-shadow:inset 0 0 0 1px var(--line-2)}.legend .lb::before{background:var(--signal)}
+.feed{display:flex;flex-direction:column;max-height:404px;overflow:hidden}
+.ev{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);animation:rowIn .9s var(--ease) both}
+.ev .m{font-family:var(--mono);font-size:10.5px;border-radius:6px;padding:3px 6px;background:var(--paper-2);width:58px;text-align:center}
+.gatelist div{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--night-3);font-size:14px}
+.line-svg path.d{stroke-dasharray:1200;stroke-dashoffset:1200;animation:dash 2s .3s var(--ease) forwards}
+</style>
+</head>
+<body class="console" data-app="partner" data-screen="dashboard">
+<div class="shell">
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="bar">
+    <h1>Dashboard</h1>
+    <label class="sector"><span class="mono up mute" style="font-size:11px">Mode</span><select id="sector" aria-label="Sector mode"><option value="mall">Mall</option><option value="office">Office</option><option value="apartment">Apartment</option><option value="city">City lot</option></select></label>
+    <span class="sp"></span>
+    <a class="btn sm" href="passes.html">+ New pass</a>
+    <span class="cmdk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search plates, bookings<span class="mono" style="margin-left:auto">⌘K</span></span>
+  </header>
+  <main class="content">
+
+    <section class="grid g4">
+      <div class="panel kpi"><div class="l">Occupancy now</div><div class="v"><span id="occ">0</span>%</div><div class="d" id="occd">+6 pts vs last Sat</div><svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M0 30 L20 28 L40 26 L60 22 L80 24 L100 18 L120 14 L140 12 L160 9 L180 8 L200 5" fill="none" stroke="#0E0E0C" stroke-width="1.8"/></svg></div>
+      <div class="panel kpi" style="animation-delay:.06s"><div class="l">Nillu bookings today</div><div class="v" id="bk" data-count="184">184</div><div class="d">+22% week on week</div><svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M0 32 L25 30 L50 27 L75 28 L100 20 L125 22 L150 14 L175 10 L200 6" fill="none" stroke="#0E0E0C" stroke-width="1.8"/></svg></div>
+      <div class="panel kpi" style="animation-delay:.12s"><div class="l">Revenue today</div><div class="v"><span id="rev" data-count="48620" data-prefix="₹">₹48,620</span></div><div class="d">Payout tomorrow, 10 am</div><svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M0 34 L25 31 L50 30 L75 26 L100 24 L125 18 L150 17 L175 11 L200 4" fill="none" stroke="#E0B400" stroke-width="2"/></svg></div>
+      <div class="panel kpi" style="animation-delay:.18s"><div class="l" data-s="kpi3">Validated by shops</div><div class="v" data-count="62">62</div><div class="d">This week</div><svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M0 26 L25 24 L50 28 L75 22 L100 20 L125 24 L150 16 L175 15 L200 12" fill="none" stroke="#0E0E0C" stroke-width="1.8"/></svg></div>
+    </section>
+    <section class="grid g21">
+      <div class="panel" style="animation-delay:.1s">
+        <div class="hd"><div><h2>Live floor plan</h2><span class="mono mute" style="font-size:11.5px">Updates every few seconds · sample data</span></div><div class="seg3" data-seg id="lvl"><button data-val="B1" aria-pressed="true">B1</button><button data-val="B2" aria-pressed="false">B2</button><button data-val="L1" aria-pressed="false">L1</button></div></div>
+        <div class="floor" id="floor" aria-label="Occupancy of each bay"></div>
+        <div class="legend"><span>Occupied</span><span class="lb">Booked on Nillu</span><span class="lf">Free</span></div>
+      </div>
+      <div class="panel" style="animation-delay:.16s">
+        <div class="hd"><h2>Gate activity</h2><span class="chip good"><span class="dot live"></span>Live</span></div>
+        <div class="feed" id="feed" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="grid g21">
+      <div class="panel" style="animation-delay:.2s">
+        <div class="hd"><div><h2>Revenue by hour</h2><span class="mono mute" style="font-size:11.5px">Today vs same day last week</span></div><div class="seg3" data-seg><button data-val="d" aria-pressed="true">Today</button><button data-val="w" aria-pressed="false">7 days</button></div></div>
+        <svg class="line-svg" viewBox="0 0 700 220" width="100%" height="220" preserveAspectRatio="none" aria-label="Revenue by hour chart" role="img">
+          <g stroke="#E5E2DA"><path d="M0 55H700M0 110H700M0 165H700"/></g>
+          <path d="M0 200 C60 196 90 190 130 170 S200 120 260 128 S330 150 380 120 S470 60 540 52 S640 70 700 90" fill="none" stroke="#C9C6BE" stroke-width="2" stroke-dasharray="5 6"/>
+          <path class="d" d="M0 205 C60 200 90 184 130 160 S200 100 260 108 S330 130 380 96 S470 30 540 24 S620 40 660 60" fill="none" stroke="#0E0E0C" stroke-width="2.6"/>
+          <circle cx="660" cy="60" r="6" fill="#FFD60A" stroke="#0E0E0C" stroke-width="2"><animate attributeName="r" values="6;9;6" dur="1.6s" repeatCount="indefinite"/></circle>
+        </svg>
+        <div class="axis"><span>8 am</span><span>11 am</span><span>2 pm</span><span>5 pm</span><span>8 pm</span><span>now</span></div>
+      </div>
+      <div class="panel dark" style="animation-delay:.26s">
+        <span class="mono up" style="color:var(--mute-2)">Sector module</span>
+        <h2 style="font-size:24px;letter-spacing:-.04em;margin:8px 0 6px" data-s="mod">Module</h2>
+        <p style="color:#C9C6BE;margin:0 0 16px;font-size:14.5px" data-s="modDesc"></p>
+        <div class="gatelist">
+          <div><span class="dot live"></span>Entry 1 · ANPR camera<span class="mono" style="margin-left:auto;color:var(--mute-2)">0.4 s read</span></div>
+          <div><span class="dot live"></span>Entry 2 · FASTag reader<span class="mono" style="margin-left:auto;color:var(--mute-2)">online</span></div>
+          <div><span class="dot" style="background:var(--signal)"></span>Exit 1 · attendant phone<span class="mono" style="margin-left:auto;color:var(--mute-2)">Suresh</span></div>
+        </div>
+        <a class="btn sig" href="gates.html" style="margin-top:16px">Open gates →</a>
+      </div>
+    </section>
+
+  </main>
+</div>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="partner.js"></script>
+<script>(function(){
+var floor=document.getElementById('floor');
+function build(){var h='';for(var r=0;r<4;r++){for(var c=0;c<16;c++){var x=Math.random();h+='<i class="'+(x<0.18?'f':x<0.33?'b':'')+'"></i>';}if(r===1)h+='<div class="aisle">← DRIVE AISLE →</div>';}floor.innerHTML=h;occ();}
+function occ(){var all=floor.querySelectorAll('i'),f=floor.querySelectorAll('i.f').length;document.getElementById('occ').textContent=Math.round((1-f/all.length)*100);}
+build();
+document.getElementById('lvl').addEventListener('seg',function(){floor.style.opacity=0;setTimeout(function(){build();floor.style.transition='opacity .4s';floor.style.opacity=1;},200);});
+setInterval(function(){var all=floor.querySelectorAll('i');for(var k=0;k<3;k++){var el=all[Math.floor(Math.random()*all.length)];el.classList.add('flip');el.className=['','f','b'][Math.floor(Math.random()*3)]+' flip';(function(e){setTimeout(function(){e.classList.remove('flip');},400);})(el);}occ();},1600);
+var feed=document.getElementById('feed'),P=NILLU_DATA.plates,M=['ANPR','FASTag','QR'],n=0,rev=48620,bk=184;
+function ev(first){var p=P[Math.floor(Math.random()*P.length)],m=M[Math.floor(Math.random()*3)],inb=Math.random()>.35,d=new Date();var t=d.getHours()+':'+('0'+d.getMinutes()).slice(-2);
+var el=document.createElement('div');el.className='ev';el.innerHTML='<span class="m">'+m+'</span><span class="plate">'+p+'</span><span style="flex:1;font-size:13.5px">'+(inb?'Entered · Nillu booking':'Exited · paid ₹'+(60+Math.floor(Math.random()*4)*30))+'</span><span class="mono mute" style="font-size:11.5px">'+t+'</span>';
+feed.insertBefore(el,feed.firstChild);if(feed.children.length>9)feed.removeChild(feed.lastChild);
+if(!first&&inb){bk++;rev+=60;document.getElementById('bk').textContent=bk;document.getElementById('rev').textContent=nillu.money(rev);}}
+for(var i=0;i<8;i++)ev(true);setInterval(ev,2600);
+})();</script>
+</body>
+</html>

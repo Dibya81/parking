@@ -1,0 +1,10 @@
+{
+  "name": "nillu-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nillu front-end demo: website, driver app, partner console, attendant app, admin console",
+  "scripts": {
+    "dev": "python3 -m http.server 5173 --bind 0.0.0.0",
+    "start": "npx --yes serve -l tcp://0.0.0.0:5173 ."
+  }
+}

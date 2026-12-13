@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/driver-180.png">
+<title>Nillu — Driver app · Checkout</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/phone.css">
+<style>
+.opt{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:8px;background:var(--card);cursor:pointer;transition:border-color .2s,transform .2s var(--ease)}
+.opt:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.opt input{accent-color:#0E0E0C;width:20px;height:20px}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--paper-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:500;flex:none}
+.line{display:flex;justify-content:space-between;padding:7px 0;font-size:15px}
+.line.t{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:600;font-size:18px}
+.paybar{padding:14px 20px 26px;border-top:1px solid var(--line);background:var(--paper)}
+.overlay{position:absolute;inset:0;z-index:50;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;clip-path:circle(0% at 50% 95%);transition:clip-path .8s var(--ease-io)}
+.overlay.on{clip-path:circle(150% at 50% 95%)}
+.spin{width:64px;height:64px;border-radius:50%;border:3px solid var(--night-3);border-top-color:var(--signal);animation:spin .9s linear infinite}
+.done svg circle{stroke-dasharray:190;stroke-dashoffset:190;animation:dash .7s var(--ease) forwards}
+.done svg path{stroke-dasharray:50;stroke-dashoffset:50;animation:dash .45s .55s var(--ease) forwards}
+</style>
+</head>
+<body class="phone-app" data-app="driver" data-screen="checkout">
+<div class="stagewrap">
+<aside class="presenter" id="presenter"></aside>
+<div class="device"><div class="screen">
+  <div class="topbar"><a class="iconbtn" href="lot.html" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="title" style="font-size:24px">Confirm &amp; pay</h1></div>
+  <div class="scroll"><div style="padding:8px 20px 20px" class="stagger">
+    <div class="card2" style="background:var(--ink);color:var(--paper);border-color:var(--ink)">
+      <span class="mono up" style="color:var(--mute-2)">Your spot</span>
+      <b id="lname" style="display:block;font-size:22px;letter-spacing:-.03em;margin:6px 0 4px">Lot</b>
+      <span id="lwhen" style="color:#C9C6BE;font-size:14px">Today · 6:00–8:00 pm</span>
+      <div class="between" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--night-3)"><span class="mono up" style="color:var(--mute-2)">Held until</span><span class="mono" style="color:var(--signal)">6:15 pm</span></div>
+    </div>
+    <b style="display:block;margin:22px 0 10px">Vehicle</b>
+    <div id="vehicles"></div>
+    <b style="display:block;margin:22px 0 10px">Pay with</b>
+    <label class="opt"><span class="ico">UPI</span><span style="flex:1"><b style="font-weight:600">UPI app</b><br><span class="sub">ananya@okbank</span></span><input type="radio" name="pay" checked></label>
+    <label class="opt"><span class="ico">₹</span><span style="flex:1"><b style="font-weight:600">Nillu wallet</b><br><span class="sub">Balance ₹240</span></span><input type="radio" name="pay"></label>
+    <label class="opt"><span class="ico">CARD</span><span style="flex:1"><b style="font-weight:600">Card</b><br><span class="sub">Visa ·· 4411</span></span><input type="radio" name="pay"></label>
+    <div class="card2" style="margin-top:22px">
+      <div class="line"><span class="mute">Parking <span id="hrs">2h</span></span><span class="mono" id="p1">₹60</span></div>
+      <div class="line"><span class="mute">Booking fee</span><span class="mono">₹8</span></div>
+      <div class="line"><span class="mute">GST included</span><span class="mono">—</span></div>
+      <div class="line t"><span>Total</span><span class="mono" id="tot">₹68</span></div>
+    </div>
+    <p class="sub" style="margin:14px 2px 0">Free cancellation until 6:00 pm. Receipt goes to WhatsApp +91 98•• ••21.</p>
+  </div></div>
+  <div class="paybar"><button class="btn sig block press" id="pay" style="min-height:56px;font-size:17px">Pay <span id="tot2">₹68</span> by UPI</button></div>
+  <div class="overlay" id="ov" aria-live="assertive">
+    <div class="spin" id="spin"></div>
+    <div class="done" id="done" hidden><svg width="88" height="88" viewBox="0 0 64 64" fill="none" stroke="#FFD60A" stroke-width="3"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg></div>
+    <b id="ovt" style="font-size:24px;letter-spacing:-.03em">Waiting for UPI…</b>
+    <span class="mono up" id="ovs" style="color:var(--mute-2)">Approve on your UPI app</span>
+  </div>
+</div></div>
+<aside class="notes" id="notes"></aside>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="driver.js"></script>
+<script>
+(function () {
+  var b = drv.get(), l = drv.lot(), p = drv.price(l, b), t = p + 8;
+  document.getElementById('lname').textContent = l.name;
+  document.getElementById('lwhen').textContent = 'Today · 6:00–' + (6 + b.hours) + ':00 pm · ' + b.vehicle;
+  document.getElementById('hrs').textContent = b.hours + 'h';
+  document.getElementById('p1').textContent = nillu.money(p);
+  document.getElementById('tot').textContent = document.getElementById('tot2').textContent = nillu.money(t);
+  var V = [['KA 05 MX 2291', 'Hyundai i20 · car', 'car'], ['KA 05 KE 3390', 'Honda Activa · bike', 'bike']];
+  document.getElementById('vehicles').innerHTML = V.map(function (v) {
+    return '<label class="opt"><span class="plate">' + v[0] + '</span><span style="flex:1" class="sub">' + v[1] + '</span><input type="radio" name="veh" value="' + v[2] + '"' + (v[2] === b.vehicle ? ' checked' : '') + '></label>';
+  }).join('');
+  document.getElementById('vehicles').addEventListener('change', function (e) { var v = V.filter(function (x) { return x[2] === e.target.value; })[0]; drv.set({ vehicle: v[2], plate: v[0] }); location.reload(); });
+  document.getElementById('pay').addEventListener('click', function () {
+    var ov = document.getElementById('ov'); ov.classList.add('on');
+    setTimeout(function () {
+      document.getElementById('spin').hidden = true; document.getElementById('done').hidden = false;
+      document.getElementById('ovt').textContent = 'Paid. Slot B-14 is yours.';
+      document.getElementById('ovs').textContent = 'Opening your pass';
+      var list = nillu.store.get('bookings', []);
+      list.unshift({ lot: l.id, name: l.name, hours: b.hours, total: t, plate: b.plate, at: Date.now() });
+      nillu.store.set('bookings', list.slice(0, 8));
+      nillu.store.set('active', { start: Date.now(), hours: b.hours, lot: l.id });
+    }, 1700);
+    setTimeout(function () { location.href = 'pass.html'; }, 3300);
+  });
+})();
+</script>
+</body>
+</html>

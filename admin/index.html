@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu Ops — City overview</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/console.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="../assets/vendor/maplibre-gl.css">
+<style>.map{position:relative}
+#map{height:620px;border-radius:16px;overflow:hidden;background:#EDEAE3;position:relative}
+#mapmsg{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.zm{display:flex;align-items:center;gap:8px;cursor:pointer}
+.zm .b{border-radius:50%;background:rgba(255,214,10,.42);border:2px solid #E0B400;display:flex;align-items:center;justify-content:center;transition:width .5s var(--ease),height .5s var(--ease);animation:heat 3s ease-in-out infinite}
+.zm .b i{width:8px;height:8px;border-radius:50%;background:#0E0E0C}
+.zm.soon .b{background:rgba(140,138,131,.25);border-color:#8C8A83;animation:none}
+.zm .t{background:#fff;border-radius:10px;padding:5px 9px;box-shadow:0 6px 18px -8px rgba(14,14,12,.45);white-space:nowrap;line-height:1.15}
+.zm .t b{display:block;font-size:13px}.zm .t span{font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+@keyframes heat{50%{background:rgba(255,214,10,.18)}}
+.blip{width:14px;height:14px;border-radius:50%;border:2.5px solid #FFD60A;box-shadow:0 0 0 2px rgba(14,14,12,.35);animation:blipA 1.6s ease-out forwards;pointer-events:none}
+@keyframes blipA{0%{transform:scale(.4);opacity:1}100%{transform:scale(3.2);opacity:0}}
+#map:not(.zin) .zm .t span{display:none}#map:not(.zin) .zm.soon .t{display:none}#map:not(.zin) .zm .t{padding:4px 8px}#map:not(.zin) .zm .t b{font-size:12px}
+.maplibregl-ctrl-group{border-radius:12px!important;overflow:hidden}
+.maplibregl-ctrl-attrib{font-family:var(--sans);font-size:11px}
+.stream{max-height:640px;overflow:hidden}
+.st{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;animation:rowInD .9s var(--ease) both}
+.alert{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.alert i{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none}
+.area path.l{stroke-dasharray:1400;stroke-dashoffset:1400;animation:dash 2.2s .2s var(--ease) forwards}
+.area path.a{opacity:0;animation:fadeIn 1s 1.2s forwards}</style>
+</head>
+<body class="console admin" data-app="admin" data-screen="overview">
+<div class="shell">
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="bar">
+    <h1>City overview</h1>
+    <span class="chip good"><span class="dot live"></span>All systems normal</span>
+    <span class="sp"></span><a class="btn ghost sm" href="../partner/index.html">View as partner</a>
+    <button class="cmdk" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search anything<span class="mono" style="margin-left:auto">⌘K</span></button>
+  </header>
+  <main class="content">
+    <section class="grid g4">
+      <div class="panel kpi glow"><div class="l">GMV today · Bengaluru</div><div class="v"><span id="gmv" data-count="482340" data-prefix="₹">₹4,82,340</span></div><div class="d">+18% vs last Sat</div></div>
+      <div class="panel kpi" style="animation-delay:.05s"><div class="l">Bookings today</div><div class="v" id="bks" data-count="6214">6,214</div><div class="d">41% two-wheelers</div></div>
+      <div class="panel kpi" style="animation-delay:.1s"><div class="l">Live lots</div><div class="v" data-count="39">39</div><div class="d">across 3 launch zones</div></div>
+      <div class="panel kpi" style="animation-delay:.15s"><div class="l">Avg time to book</div><div class="v"><span data-count="27">27</span> s</div><div class="d">target under 30 s</div></div>
+    </section>
+    <section class="grid g21">
+      <div class="panel map" style="animation-delay:.1s">
+        <div class="hd"><div><h2>Bengaluru, live</h2><span class="mono mute" style="font-size:11.5px">Circle size = bookings today · each flash is a booking (simulated) · drag to pan, right-drag to tilt</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg3" data-seg id="mv"><button data-val="b" aria-pressed="true">Bookings</button><button data-val="o" aria-pressed="false">Occupancy</button></div><div class="seg3" data-seg id="ms" aria-label="Map type"><button data-val="map" aria-pressed="true">Map</button><button data-val="sat" aria-pressed="false">Satellite</button></div></div></div>
+        <div id="map" role="application" aria-label="Map of Bengaluru with live parking activity"><div id="mapmsg" class="mono mute">Loading map of Bengaluru…</div></div>
+      </div>
+      <div class="panel" style="animation-delay:.16s">
+        <div class="hd"><h2>Live bookings</h2><span class="chip good"><span class="dot live"></span>stream</span></div>
+        <div class="stream" id="stream"></div>
+      </div>
+    </section>
+    <section class="grid g21">
+      <div class="panel area" style="animation-delay:.2s">
+        <div class="hd"><div><h2>Bookings, last 14 days</h2><span class="mono mute" style="font-size:11.5px">Sample data · weekends peak</span></div></div>
+        <svg viewBox="0 0 700 200" width="100%" height="200" preserveAspectRatio="none" role="img" aria-label="Bookings trend">
+          <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".35"/><stop offset="1" stop-color="#FFD60A" stop-opacity="0"/></linearGradient></defs>
+          <g stroke="#E5E2DA"><path d="M0 50H700M0 100H700M0 150H700"/></g>
+          <path class="a" d="M0 170 L54 160 L108 150 L162 120 L216 90 L270 140 L324 132 L378 118 L432 110 L486 80 L540 50 L594 98 L648 84 L700 40 L700 200 L0 200Z" fill="url(#ga)"/>
+          <path class="l" d="M0 170 L54 160 L108 150 L162 120 L216 90 L270 140 L324 132 L378 118 L432 110 L486 80 L540 50 L594 98 L648 84 L700 40" fill="none" stroke="#0E0E0C" stroke-width="2.5"/>
+        </svg>
+        <div class="axis"><span>30 Nov</span><span>4 Dec</span><span>8 Dec</span><span>today</span></div>
+      </div>
+      <div class="panel" style="animation-delay:.26s">
+        <div class="hd"><h2>Needs attention</h2><span class="chip bad">3</span></div>
+        <div class="alert"><i style="background:#B3261E"></i><span style="flex:1"><b>Gate offline</b> · 100 Ft Rd basement, Indiranagar<br><span class="mute">ANPR camera silent for 12 min · attendant fallback on</span></span></div>
+        <div class="alert"><i style="background:#E0B400"></i><span style="flex:1"><b>Dispute</b> · double charge on KA 03 NC 4402<br><span class="mute">Opened 18 min ago</span></span><a class="chip" href="support.html" style="text-decoration:none">Open</a></div>
+        <div class="alert"><i style="background:#E0B400"></i><span style="flex:1"><b>5 partners waiting</b> for KYC approval<br><span class="mute">Oldest: 31 hours</span></span><a class="chip" href="partners.html" style="text-decoration:none">Review</a></div>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="admin.js"></script>
+<script src="../assets/vendor/maplibre-gl.js"></script>
+<script>(function(){
+var Z=[['CBD · MG Rd · Brigade Rd',77.6075,12.9725,1420,.92,1],['Koramangala',77.6245,12.9352,1210,.88,1],['HSR Layout',77.6474,12.9116,640,.8,1],['Indiranagar',77.6408,12.9784,890,.86,1],['Gandhinagar · Majestic',77.5745,12.9770,420,.83,1],['Whitefield',77.7500,12.9698,310,.7,0],['ORR · Bellandur',77.6762,12.9260,280,.74,0],['Malleswaram',77.5710,13.0035,180,.6,0],['Hebbal',77.5970,13.0358,120,.55,0],['Jayanagar',77.5838,12.9250,160,.58,0],['Electronic City',77.6602,12.8452,90,.5,0]];
+var mode='b',map=null,markers=[];
+var STY={map:'https://tiles.openfreemap.org/styles/liberty',
+sat:{version:8,sources:{img:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},lbl:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},rd:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19}},layers:[{id:'img',type:'raster',source:'img'},{id:'rd',type:'raster',source:'rd',paint:{'raster-opacity':.55}},{id:'lbl',type:'raster',source:'lbl'}]}};
+function size(z){return mode==='b'?Math.round(14+Math.sqrt(z[3])*0.9):Math.round(16+z[4]*34);}
+function zoneEl(z){var el=document.createElement('div');el.className='zm'+(z[5]?'':' soon');var s=size(z);el.innerHTML='<span class="b" style="width:'+s+'px;height:'+s+'px"><i></i></span><span class="t"><b>'+z[0]+'</b><span>'+(mode==='b'?z[3].toLocaleString('en-IN')+' bookings today':Math.round(z[4]*100)+'% full')+(z[5]?'':' · coming soon')+'</span></span>';return el;}
+function drawZones(){markers.forEach(function(m){m.remove();});markers=Z.map(function(z){var m=new maplibregl.Marker({element:zoneEl(z),anchor:'left',offset:[-size(z)/2,0]}).setLngLat([z[1],z[2]]).addTo(map);m.getElement().addEventListener('click',function(){map.flyTo({center:[z[1],z[2]],zoom:15,pitch:55,bearing:-20,speed:.9});});return m;});}
+function init(){
+ if(!window.maplibregl){document.getElementById('mapmsg').textContent='Map library did not load.';return;}
+ try{ map=new maplibregl.Map({container:'map',style:STY.map,center:[77.61,12.955],zoom:10.9,pitch:35,bearing:-8,attributionControl:{compact:true},maxBounds:[[77.2,12.6],[78.0,13.35]]});}catch(err){document.getElementById('mapmsg').textContent='This browser cannot show the map (WebGL is off).';map=null;return;}
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+ map.addControl(new maplibregl.FullscreenControl(),'top-right');
+ map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left');
+ var clr=function(){var m=document.getElementById('mapmsg');if(m)m.remove();};map.once('styledata',clr);map.once('render',clr);
+ map.on('load',function(){clr();map.fitBounds([[77.50,12.83],[77.79,13.07]],{padding:40,pitch:35,bearing:-8,duration:1800});});
+ map.on('error',function(e){if(String(e&&e.error&&e.error.message).indexOf('Failed to fetch')>-1){var m=document.getElementById('mapmsg');if(m)m.textContent='Map tiles need an internet connection.';}});
+ drawZones();
+ map.on('zoom',function(){document.getElementById('map').classList.toggle('zin',map.getZoom()>=12.2);});
+}
+init();
+document.getElementById('mv').addEventListener('seg',function(e){mode=e.detail;if(map)drawZones();});
+document.getElementById('ms').addEventListener('seg',function(e){if(map)map.setStyle(STY[e.detail]);});
+var st=document.getElementById('stream'),gmv=482340,bks=6214,P=NILLU_DATA.plates,L=NILLU_DATA.lots;
+function tick(first){var z=Z[[0,0,1,1,2,3,4][Math.floor(Math.random()*7)]];
+if(map&&!first){var el=document.createElement('div');el.className='blip';var bm=new maplibregl.Marker({element:el}).setLngLat([z[1]+(Math.random()-.5)*0.014,z[2]+(Math.random()-.5)*0.012]).addTo(map);setTimeout(function(){bm.remove();},1700);}
+var amt=[30,60,68,90,120][Math.floor(Math.random()*5)],bike=Math.random()<.41;var d=document.createElement('div');d.className='st';d.innerHTML='<span class="plate">'+P[Math.floor(Math.random()*P.length)]+'</span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+z[0].split(' · ')[0]+' · '+(bike?'bike':'car')+'</span><span class="mono" style="font-weight:500">'+nillu.money(amt)+'</span>';st.insertBefore(d,st.firstChild);if(st.children.length>14)st.removeChild(st.lastChild);
+if(!first){gmv+=amt;bks++;document.getElementById('gmv').textContent=nillu.money(gmv);document.getElementById('bks').textContent=bks.toLocaleString('en-IN');}}
+for(var i=0;i<12;i++)tick(true);setInterval(tick,900);})();</script>
+</body>
+</html>

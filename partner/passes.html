@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu Partner — Passes</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/console.css">
+<style>.who{display:flex;align-items:center;gap:12px}
+.av2{width:34px;height:34px;border-radius:50%;background:var(--paper-2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.alloc{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-top:8px}
+.alloc i{aspect-ratio:1;border-radius:3px;background:var(--ink);animation:pop .5s var(--ease) both}
+.alloc i.f{background:var(--paper-2)}.alloc i.p{background:var(--signal)}</style>
+</head>
+<body class="console" data-app="partner" data-screen="passes">
+<div class="shell">
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="bar">
+    <h1>Passes</h1>
+    <label class="sector"><span class="mono up mute" style="font-size:11px">Mode</span><select id="sector" aria-label="Sector mode"><option value="mall">Mall</option><option value="office">Office</option><option value="apartment">Apartment</option><option value="city">City lot</option></select></label>
+    <span class="sp"></span>
+    
+    <span class="cmdk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search plates, bookings<span class="mono" style="margin-left:auto">⌘K</span></span>
+  </header>
+  <main class="content">
+    <section class="grid g21">
+      <div class="panel">
+        <div class="hd"><div><h2 data-s="passName">Passes</h2><span class="mono mute" style="font-size:11.5px">Monthly holders with reserved or floating bays</span></div><button class="btn sm" id="add">+ Add pass holder</button></div>
+        <div class="tbl"><table><thead><tr><th data-s="passWho">Holder</th><th>Plate</th><th>Type</th><th>Bay</th><th>Renews</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+      <div class="panel dark" style="animation-delay:.1s">
+        <span class="mono up" style="color:var(--mute-2)">Bay allocation</span>
+        <h2 style="font-size:26px;letter-spacing:-.04em;margin:8px 0 4px"><span data-count="180">180</span> reserved · <span style="color:var(--signal)">60 floating</span></h2>
+        <div class="alloc" id="alloc"></div>
+        <p style="color:#C9C6BE;font-size:14px;margin:16px 0 0">Unused reserved bays are released to public bookings automatically after 10:30 am.</p>
+      </div>
+    </section>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box">
+    <h2 id="mt" style="margin:0 0 18px;font-size:24px;letter-spacing:-.04em">Add pass holder</h2>
+    <label class="inp">Name<input value="Neha Kulkarni"></label>
+    <label class="inp">Vehicle number<input value="KA 51 MN 4410"></label>
+    <label class="inp">Pass type<select><option>Reserved bay</option><option>Floating</option><option>Weekdays only</option></select></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="cancel">Cancel</button><button class="btn sig" id="save">Send invite</button></div>
+  </div></div>
+  </main>
+</div>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="partner.js"></script>
+<script>(function(){var N=NILLU_DATA.people,P=NILLU_DATA.plates,T={mall:['Tenant','Staff','Tenant','Security'],office:['Employee','Employee','Manager','Visitor'],apartment:['Resident','Resident','Neighbour','Neighbour'],city:['Commuter','Commuter','Monthly','Commuter']}[ptn.sector];
+var rows=[];for(var i=0;i<9;i++)rows.push([N[i],P[i],T[i%4],i%3===2?'Floating':(i%2?'B2-':'B1-')+(20+i),(i+3)+' Jan',i===5?'Payment due':'Active']);
+function r(){document.getElementById('rows').innerHTML=rows.map(function(x,i){return '<tr class="new" style="animation-delay:'+(i*0.04)+'s"><td><span class="who"><span class="av2">'+x[0][0]+'</span>'+x[0]+'</span></td><td><span class="plate">'+x[1]+'</span></td><td>'+x[2]+'</td><td class="mono">'+x[3]+'</td><td class="mono">'+x[4]+'</td><td><span class="chip '+(x[5]==='Active'?'good':'bad')+'">'+x[5]+'</span></td></tr>';}).join('');}r();
+var a='';for(var k=0;k<240;k++)a+='<i class="'+(k>=180?'p':Math.random()<0.15?'f':'')+'" style="animation-delay:'+(k*0.004)+'s"></i>';document.getElementById('alloc').innerHTML=a;
+var m=document.getElementById('modal');document.getElementById('add').onclick=function(){m.classList.add('on');};document.getElementById('cancel').onclick=function(){m.classList.remove('on');};
+document.getElementById('save').onclick=function(){m.classList.remove('on');rows.unshift(['Neha Kulkarni','KA 51 MN 4410',T[0],'B1-48','13 Jan','Active']);r();nToast('Invite sent on WhatsApp');};})();</script>
+</body>
+</html>

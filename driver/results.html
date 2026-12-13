@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/driver-180.png">
+<title>Nillu — Driver app · Map</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/phone.css">
+<style>
+.map{position:absolute;inset:0;background:#E7E4DC;overflow:hidden}
+.map svg.streets{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;left:14px;right:14px;top:58px;z-index:5;display:flex;gap:10px;animation:fadeUp .6s var(--ease) both}
+.q{flex:1;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:0 14px;height:52px;box-shadow:0 8px 24px -12px rgba(14,14,12,.35)}
+.q input{border:0;outline:0;background:transparent;font-size:16px;font-weight:500;flex:1;min-width:0}
+.filters{position:absolute;left:0;right:0;top:120px;z-index:5;display:flex;gap:8px;padding:0 14px;overflow-x:auto;scrollbar-width:none;animation:fadeUp .6s .1s var(--ease) both}
+.filters button{flex:none;border:0;background:var(--card);border-radius:999px;padding:9px 14px;font-size:13.5px;box-shadow:0 6px 16px -10px rgba(14,14,12,.4);min-height:38px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pin{position:absolute;transform:translate(-50%,-100%);z-index:3;border:0;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12.5px;font-weight:500;padding:7px 10px;border-radius:12px;animation:drop .6s var(--ease) both;transition:transform .25s var(--ease),background .25s;min-height:32px;white-space:nowrap}
+.pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px;z-index:-1}
+.pin.full{background:#fff;color:var(--mute-2)}
+.pin.sel{background:var(--signal);color:var(--ink);transform:translate(-50%,-100%) scale(1.15);z-index:4}
+.me{position:absolute;left:46%;top:31%;width:18px;height:18px;border-radius:50%;background:var(--info);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:2}
+.me::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:var(--info);animation:ping 2s ease-out infinite;z-index:-1}
+.dest{position:absolute;left:58%;top:36%;z-index:2;font-family:var(--mono);font-size:11px;background:var(--ink);color:var(--signal);padding:4px 8px;border-radius:6px;transform:translate(-50%,-50%)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-radius:28px 28px 0 0;box-shadow:0 -14px 40px -20px rgba(14,14,12,.4);display:flex;flex-direction:column;height:56%;transition:height .5s var(--ease);animation:sheet .7s .25s var(--ease) both}
+.sheet.tall{height:86%}
+.handle{border:0;background:transparent;padding:12px 0 4px;display:flex;justify-content:center;min-height:30px}
+.handle i{width:40px;height:5px;border-radius:3px;background:var(--line-2)}
+.lots{overflow-y:auto;padding:0 18px 12px;flex:1;scrollbar-width:none}
+.lotc{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;text-decoration:none;border:1px solid transparent;transition:background .25s,border-color .25s;margin-bottom:6px;animation:fadeUp .5s var(--ease) both}
+.lotc.sel{background:var(--card);border-color:var(--ink)}
+.lotc.full{opacity:.55}
+.avail{width:48px;height:48px;border-radius:14px;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
+.avail b{font-size:18px}.avail span{font-family:var(--mono);font-size:9.5px;opacity:.7;margin-top:2px}
+.lotc.full .avail{background:var(--paper-2);color:var(--mute)}
+@media (max-width:899px){.top{top:max(14px,env(safe-area-inset-top))}.filters{top:calc(max(14px,env(safe-area-inset-top)) + 62px)}}
+@media (min-width:900px){.top{top:24px;left:24px;right:auto;width:460px}.filters{top:90px;left:24px;right:auto;padding:0;width:460px;flex-wrap:wrap}.sheet,.sheet.tall{left:24px;top:146px;bottom:24px;width:460px;height:auto;border-radius:24px;animation:fadeUp .7s .25s var(--ease) both}.handle{display:none}.me{left:58%;top:46%}.dest{left:66%;top:52%}}
+</style>
+</head>
+<body class="phone-app" data-app="driver" data-screen="results">
+<div class="stagewrap">
+<aside class="presenter" id="presenter"></aside>
+<div class="device"><div class="screen">
+  <div style="flex:1;position:relative;overflow:hidden">
+    <div class="map" aria-label="Map of lots near Brigade Road">
+      <svg class="streets" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="800" fill="#E7E4DC"/>
+        <g fill="#F3F1EC"><rect x="20" y="40" width="150" height="160" rx="6"/><rect x="200" y="40" width="180" height="160" rx="6"/><rect x="20" y="230" width="150" height="190" rx="6"/><rect x="200" y="230" width="180" height="190" rx="6"/><rect x="20" y="450" width="150" height="170" rx="6"/><rect x="200" y="450" width="180" height="170" rx="6"/><rect x="20" y="650" width="360" height="140" rx="6"/></g>
+        <rect x="24" y="44" width="140" height="150" rx="6" fill="#DCE3D3"/>
+        <text x="40" y="120" font-family="JetBrains Mono" font-size="10" fill="#6F8A68">CUBBON PARK</text>
+        <g stroke="#fff" stroke-width="14" fill="none"><path d="M185 0V800M0 215H400M0 435H400M0 635H400"/></g>
+        <path d="M0 215H400" stroke="#9B7BD4" stroke-width="3" stroke-dasharray="2 6"/>
+        <g font-family="JetBrains Mono" font-size="9.5" fill="#8C8A83"><text x="196" y="300" transform="rotate(90 196 300)">BRIGADE RD</text><text x="230" y="430">CHURCH ST</text><text x="230" y="210">MG ROAD</text><text x="40" y="630">RESIDENCY RD</text></g>
+      </svg>
+      <div class="me" title="You"></div>
+      <div class="dest">BRIGADE RD</div>
+      <div id="pins"></div>
+    </div>
+    <div class="top">
+      <a class="iconbtn" href="index.html" aria-label="Back" style="height:52px;width:52px;border-radius:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <label class="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input value="Brigade Road" aria-label="Destination"><span class="mono mute">2h</span></label>
+    </div>
+    <div class="filters" data-seg id="filters"><button data-val="best" aria-pressed="true">Best match</button><button data-val="cheap" aria-pressed="false">Cheapest</button><button data-val="near" aria-pressed="false">Closest</button><button data-val="covered" aria-pressed="false">Covered</button><button data-val="ev" aria-pressed="false">EV charging</button></div>
+    <section class="sheet" id="sheet">
+      <button class="handle" id="handle" aria-label="Expand list"><i></i></button>
+      <div class="between" style="padding:0 20px 10px"><div><b style="font-size:20px;letter-spacing:-.03em" id="count">0 lots</b><div class="sub">within a 12-minute walk · 6–8 pm</div></div><span class="chip dark" id="vehChip">Car</span></div>
+      <div class="lots" id="lots"></div>
+    </section>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="App"></nav>
+</div></div>
+<aside class="notes" id="notes"></aside>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="driver.js"></script>
+<script>
+(function () {
+  var desk = matchMedia('(min-width:900px)').matches; addEventListener('resize', function () { var d = matchMedia('(min-width:900px)').matches; if (d !== desk) { desk = d; render(); } });
+  var b = drv.get(), bike = b.vehicle === 'bike', sel = b.lot, mode = 'best';
+  document.getElementById('vehChip').textContent = bike ? 'Bike' : 'Car';
+  function rate(l) { return bike ? l.bikeRate : l.carRate; }
+  function free(l) { return l.full ? 0 : (bike ? l.bike : l.car); }
+  function sorted() {
+    var L = NILLU_DATA.lots.slice().filter(function (l) { return !(bike && l.bikeRate === 0); });
+    if (mode === 'covered') L = L.filter(function (l) { return l.covered; });
+    if (mode === 'ev') L = L.filter(function (l) { return l.ev; });
+    L.sort(function (a, c) {
+      if (!!a.full !== !!c.full) return a.full ? 1 : -1;
+      if (mode === 'cheap') return rate(a) - rate(c);
+      if (mode === 'near') return a.walk - c.walk;
+      return (a.walk * 4 + rate(a)) - (c.walk * 4 + rate(c));
+    });
+    return L;
+  }
+  function render() {
+    var L = sorted();
+    document.getElementById('count').textContent = L.filter(function (l) { return !l.full; }).length + ' lots free';
+    document.getElementById('pins').innerHTML = L.map(function (l, i) {
+      return '<button class="pin' + (l.full ? ' full' : '') + (l.id === sel ? ' sel' : '') + '" data-id="' + l.id + '" style="left:' + (desk ? 44 + l.x * 0.52 : l.x) + '%;top:' + (desk ? 12 + l.y * 0.78 : l.y * 0.27 + 19) + '%;animation-delay:' + (0.35 + i * 0.08) + 's" aria-label="' + l.name + '">' + (l.full ? 'FULL' : nillu.money(rate(l))) + '</button>';
+    }).join('');
+    document.getElementById('lots').innerHTML = L.map(function (l, i) {
+      var f = free(l);
+      return '<a class="lotc press' + (l.full ? ' full' : '') + (l.id === sel ? ' sel' : '') + '" data-id="' + l.id + '" href="' + (l.full ? '#' : 'lot.html') + '" style="animation-delay:' + (0.4 + i * 0.05) + 's"><span class="avail"><b>' + f + '</b><span>FREE</span></span><span style="flex:1;min-width:0"><b style="display:block;font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + l.name + '</b><span class="sub">' + l.walk + ' min walk · ' + l.type + (l.covered ? ' · covered' : '') + (l.ev ? ' · EV' : '') + '</span></span><span style="text-align:right"><b class="mono" style="font-size:14px">' + nillu.money(rate(l)) + '/h</b><br><span class="mono mute" style="font-size:11px">★ ' + l.rating + '</span></span></a>';
+    }).join('');
+  }
+  render();
+  function pick(id, go) {
+    sel = id; drv.set({ lot: id });
+    document.querySelectorAll('.pin').forEach(function (p) { p.classList.toggle('sel', p.getAttribute('data-id') === id); });
+    document.querySelectorAll('.lotc').forEach(function (c) { var on = c.getAttribute('data-id') === id; c.classList.toggle('sel', on); if (on && !go) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  }
+  document.getElementById('pins').addEventListener('click', function (e) { var p = e.target.closest('.pin'); if (!p) return; if (p.classList.contains('full')) { nToast('Church Street is full right now'); return; } pick(p.getAttribute('data-id')); });
+  document.getElementById('lots').addEventListener('click', function (e) { var c = e.target.closest('.lotc'); if (!c) return; if (c.classList.contains('full')) { e.preventDefault(); nToast('Full. Try a lot nearby.'); return; } pick(c.getAttribute('data-id'), true); });
+  document.getElementById('filters').addEventListener('seg', function (e) { mode = e.detail; render(); });
+  document.getElementById('handle').addEventListener('click', function () { document.getElementById('sheet').classList.toggle('tall'); });
+})();
+</script>
+</body>
+</html>

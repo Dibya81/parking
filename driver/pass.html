@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/driver-180.png">
+<title>Nillu — Driver app · Live pass</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/phone.css">
+<style>
+.screen.dk{background:var(--paper);color:var(--ink)}
+
+
+.ticket{margin:4px 20px 0;background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:0 24px 50px -30px rgba(14,14,12,.35);border-radius:26px;overflow:hidden;animation:pop .7s var(--ease) both}
+.ticket .tp{padding:18px 20px 16px}
+.perf{height:20px;position:relative;background:radial-gradient(circle at 0 50%,var(--paper) 10px,transparent 11px),radial-gradient(circle at 100% 50%,var(--paper) 10px,transparent 11px)}
+.perf::after{content:"";position:absolute;left:20px;right:20px;top:50%;border-top:2px dashed var(--line-2)}
+.qrwrap{position:relative;width:184px;height:184px;margin:6px auto 4px}
+.qrwrap svg{width:100%;height:100%}
+.scan{position:absolute;left:-6px;right:-6px;height:3px;background:var(--signal);box-shadow:0 0 18px 4px rgba(255,214,10,.55);animation:scanline 2.6s ease-in-out infinite;border-radius:2px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{transition:stroke-dashoffset 1s linear}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-family:var(--mono);font-size:22px;font-weight:500}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.acts button,.acts a{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;text-decoration:none}
+.acts .hl{background:var(--signal);color:var(--ink);border-color:var(--signal);font-weight:600}
+.tl{list-style:none;margin:18px 0 0;padding:0}
+.tl li{display:flex;gap:14px;align-items:flex-start;padding-bottom:16px;position:relative;color:var(--mute);transition:color .4s}
+.tl li::before{content:"";position:absolute;left:9px;top:22px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line-2);background:var(--paper);flex:none;transition:all .4s var(--ease)}
+.tl li.ok{color:var(--ink)}.tl li.ok i{background:var(--signal);border-color:var(--ink)}
+.tl li.now i{border-color:var(--signal);animation:pop .6s var(--ease)}
+</style>
+</head>
+<body class="phone-app" data-app="driver" data-screen="pass">
+<div class="stagewrap">
+<aside class="presenter" id="presenter"></aside>
+<div class="device"><div class="screen dk">
+  <div class="topbar"><a class="iconbtn" href="index.html" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></a><span class="mono up mute">Live pass</span><span class="chip sig" style="margin-left:auto"><span class="dot live" style="background:var(--ink)"></span>Active</span></div>
+  <div class="scroll" style="padding-bottom:24px">
+    <div class="ticket">
+      <div class="tp">
+        <div class="between"><span class="mono up mute">Slot</span><span class="mono up mute">Level</span></div>
+        <div class="between"><b style="font-size:40px;letter-spacing:-.05em">B-14</b><b style="font-size:40px;letter-spacing:-.05em">B1</b></div>
+        <div class="sub" id="lname" style="color:var(--mute)">Lot</div>
+      </div>
+      <div class="perf"></div>
+      <div class="tp" style="text-align:center">
+        <div class="qrwrap"><svg id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges" aria-label="Entry QR code" role="img"></svg><div class="scan"></div></div>
+        <div style="display:flex;justify-content:center;gap:8px;align-items:center;margin-top:6px"><span class="plate" id="plate">KA 05 MX 2291</span><span class="mono mute">auto-entry by plate</span></div>
+      </div>
+    </div>
+    <div style="padding:22px 20px 0">
+      <div class="row" style="gap:18px">
+        <div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="58" fill="none" stroke="#E2DFD7" stroke-width="8"/><circle class="c" id="arc" cx="66" cy="66" r="58" fill="none" stroke="#0E0E0C" stroke-width="8" stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="0"/></svg><div class="t"><b id="left">2:00:00</b><span class="mono up mute" style="font-size:10.5px">left</span></div></div>
+        <div><span class="mono up mute">Ends</span><b id="ends" style="display:block;font-size:28px;letter-spacing:-.04em">8:00 pm</b><span class="sub">Reminder 15 min before</span></div>
+      </div>
+      <div class="acts">
+        <button class="hl press" id="ext"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>+30 min</button>
+        <button class="press" onclick="nToast('Opening directions to the lot')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l18-8-8 18-2-8z"/></svg>Directions</button>
+        <a class="press" href="bookings.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg>Receipt</a>
+      </div>
+      <ol class="tl" id="tl">
+        <li class="ok"><i></i><span><b>Booked &amp; paid</b><br><span class="sub">UPI · receipt on WhatsApp</span></span></li>
+        <li><i></i><span><b>Drive to the gate</b><br><span class="sub">4 min away</span></span></li>
+        <li><i></i><span><b>Gate reads your plate</b><br><span class="sub">or show the QR</span></span></li>
+        <li><i></i><span><b>Parked at B-14</b><br><span class="sub">timer running</span></span></li>
+      </ol>
+      <button class="btn ghost block" id="sim" style="margin-top:4px">Simulate arrival at the gate</button>
+    </div>
+  </div>
+</div></div>
+<aside class="notes" id="notes"></aside>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="driver.js"></script>
+<script>
+(function () {
+  var b = drv.get(), l = drv.lot();
+  document.getElementById('lname').textContent = l.name + ' · gate: ' + l.gate;
+  document.getElementById('plate').textContent = b.plate || 'KA 05 MX 2291';
+  // QR-like pattern with finder squares (decorative, deterministic)
+  var s = 11, q = '<rect width="25" height="25" fill="#fff"/>';
+  function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+  function finder(x, y) { return '<rect x="' + x + '" y="' + y + '" width="7" height="7" fill="#0E0E0C"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3" fill="#0E0E0C"/>'; }
+  for (var y = 0; y < 25; y++) for (var x = 0; x < 25; x++) {
+    var inF = (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
+    if (!inF && rnd() > 0.52) q += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#0E0E0C"/>';
+  }
+  document.getElementById('qr').innerHTML = q + finder(0, 0) + finder(18, 0) + finder(0, 18);
+  // timer
+  var act = nillu.store.get('active', null);
+  if (!act) { act = { start: Date.now(), hours: b.hours, lot: l.id }; nillu.store.set('active', act); }
+  var arc = document.getElementById('arc'), C = 364.4;
+  function tick() {
+    var total = act.hours * 3600, el = Math.floor((Date.now() - act.start) / 1000), left = Math.max(0, total - el);
+    var h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), sec = left % 60;
+    document.getElementById('left').textContent = h + ':' + (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+    arc.style.strokeDashoffset = (C * (1 - left / total)).toFixed(1);
+    var endH = 6 + Math.floor(act.hours), endM = Math.round((act.hours % 1) * 60);
+    document.getElementById('ends').textContent = endH + ':' + (endM < 10 ? '0' : '') + endM + ' pm';
+  }
+  tick(); setInterval(tick, 1000);
+  document.getElementById('ext').addEventListener('click', function () { act.hours += 0.5; nillu.store.set('active', act); tick(); nToast('Extended by 30 min · ' + nillu.money((b.vehicle === 'bike' ? l.bikeRate : l.carRate) / 2) + ' charged'); });
+  // arrival simulation
+  var steps = document.querySelectorAll('#tl li'), i = 1;
+  document.getElementById('sim').addEventListener('click', function (e) {
+    var btn = e.currentTarget; btn.disabled = true;
+    (function next() {
+      if (i >= steps.length) { btn.textContent = 'Parked · enjoy Brigade Road'; return; }
+      steps[i].classList.add('ok', 'now'); i++;
+      if (i === 3) nToast('Plate read · gate opening');
+      setTimeout(next, 1100);
+    })();
+  });
+})();
+</script>
+</body>
+</html>

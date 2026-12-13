@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu Partner — Payouts</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/console.css">
+<style>.big{font-size:56px;letter-spacing:-.06em;font-weight:600;line-height:1}
+.flow{display:flex;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.flow div{flex:1;min-width:120px;border-top:2px solid var(--night-3);padding-top:10px;font-size:13.5px;color:#C9C6BE;position:relative}
+.flow div.ok{border-color:var(--signal);color:var(--paper)}
+.flow div.ok::before{content:"";position:absolute;left:0;top:-2px;height:2px;width:100%;background:var(--signal);transform-origin:left;animation:drawX 1.2s var(--ease) both}</style>
+</head>
+<body class="console" data-app="partner" data-screen="payouts">
+<div class="shell">
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="bar">
+    <h1>Payouts</h1>
+    <label class="sector"><span class="mono up mute" style="font-size:11px">Mode</span><select id="sector" aria-label="Sector mode"><option value="mall">Mall</option><option value="office">Office</option><option value="apartment">Apartment</option><option value="city">City lot</option></select></label>
+    <span class="sp"></span>
+    
+    <span class="cmdk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search plates, bookings<span class="mono" style="margin-left:auto">⌘K</span></span>
+  </header>
+  <main class="content">
+    <section class="grid g21">
+      <div class="panel dark">
+        <span class="mono up" style="color:var(--mute-2)">Next payout · tomorrow 10 am</span>
+        <div class="big" style="margin:12px 0 6px"><span data-count="41327" data-prefix="₹">₹41,327</span></div>
+        <span style="color:#C9C6BE">to HDFC ·· 2210 · after Nillu fee and GST</span>
+        <div class="flow"><div class="ok">Collected<br><b class="mono">₹48,620</b></div><div class="ok" style="--d:.2s">Nillu fee 15%<br><b class="mono">−₹7,293</b></div><div>Settled T+1<br><b class="mono">₹41,327</b></div></div>
+      </div>
+      <div class="panel" style="animation-delay:.1s">
+        <div class="hd"><h2>This month</h2></div>
+        <div class="kpi"><div class="l">Gross</div><div class="v" data-count="1124600" data-prefix="₹">₹11,24,600</div></div>
+        <div class="kpi" style="margin-top:10px"><div class="l">Net paid out</div><div class="v" data-count="955910" data-prefix="₹">₹9,55,910</div></div>
+      </div>
+    </section>
+    <section class="panel" style="animation-delay:.16s">
+      <div class="hd"><h2>Payout history</h2><button class="btn ghost sm" onclick="nToast('GST invoices downloaded')">Download GST invoices</button></div>
+      <div class="tbl"><table><thead><tr><th>Date</th><th>Bookings</th><th>Gross</th><th>Fee</th><th>Net</th><th>UTR</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+  </main>
+</div>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="partner.js"></script>
+<script>(function(){var h='';for(var i=0;i<10;i++){var g=38000+((i*7919)%14000),f=Math.round(g*0.15);h+='<tr class="new" style="animation-delay:'+(i*0.04)+'s"><td class="mono">'+(12-i)+' Dec</td><td class="mono">'+(140+i*7%60)+'</td><td class="mono">'+nillu.money(g)+'</td><td class="mono">−'+nillu.money(f)+'</td><td class="mono"><b>'+nillu.money(g-f)+'</b></td><td class="mono mute">HDFCN52026'+(1200+i)+'</td><td><span class="chip good">Paid</span></td></tr>';}document.getElementById('rows').innerHTML=h;})();</script>
+</body>
+</html>

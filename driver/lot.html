@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/driver-180.png">
+<title>Nillu — Driver app · Lot</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/phone.css">
+<style>
+.hero{height:300px;background:var(--ink);position:relative;overflow:hidden;flex:none}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .back{position:absolute;left:16px;top:max(16px,env(safe-area-inset-top));z-index:3;background:rgba(243,241,236,.92);border:0}
+.hero .tag{position:absolute;left:20px;bottom:18px;z-index:3;display:flex;gap:6px}
+.slotA{animation:slotFlip 6s ease-in-out infinite}
+@keyframes slotFlip{0%,40%{fill:#3A3935}50%,90%{fill:#FFD60A}100%{fill:#3A3935}}
+.lvl{display:grid;grid-template-columns:44px 1fr 56px;gap:12px;align-items:center;padding:10px 0}
+.lvl .tr{height:8px;border-radius:4px;background:var(--paper-2);overflow:hidden}
+.lvl .tr i{display:block;height:100%;background:var(--ink);border-radius:4px;transform-origin:left;animation:drawX 1.2s var(--ease) both}
+.dur{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dur button{border:1px solid var(--line-2);background:transparent;border-radius:14px;min-height:56px;font-weight:600;font-size:16px;transition:all .25s var(--ease)}
+.dur button span{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--mute)}
+.dur button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-2px)}
+.dur button[aria-pressed=true] span{color:var(--signal)}
+.amen{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.amen div{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.price{font-size:44px;letter-spacing:-.05em;font-weight:600;line-height:1}
+.bookbar{display:flex;align-items:center;gap:14px;padding:14px 20px 26px;border-top:1px solid var(--line);background:var(--paper)}
+@media (min-width:900px){.hero{height:340px;border-radius:0 0 28px 28px}}
+</style>
+</head>
+<body class="phone-app" data-app="driver" data-screen="lot">
+<div class="stagewrap">
+<aside class="presenter" id="presenter"></aside>
+<div class="device"><div class="screen">
+  <div class="scroll">
+    <div class="hero">
+      <svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="390" height="300" fill="#0E0E0C"/>
+        <g fill="#3A3935" id="slotsSvg"></g>
+        <path d="M0 150 H390" stroke="#2C2C28" stroke-width="44"/>
+        <path d="M0 150 H390" stroke="#FFD60A" stroke-width="2" stroke-dasharray="10 12"><animate attributeName="stroke-dashoffset" from="0" to="-44" dur="1.4s" repeatCount="indefinite"/></path>
+      </svg>
+      <a class="iconbtn back" href="results.html" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <div class="tag" id="tags"></div>
+    </div>
+    <div style="padding:22px 20px 20px" class="stagger">
+      <div class="between"><span class="mono up mute" id="area">Brigade Road</span><span class="mono">★ <span id="rating">4.7</span></span></div>
+      <h1 class="title" id="name" style="margin:8px 0 6px">Lot</h1>
+      <div class="sub" id="meta"></div>
+      <div class="card2" style="margin-top:20px">
+        <div class="between"><b>Live availability</b><span class="chip good"><span class="dot live"></span>updated now</span></div>
+        <div id="levels" style="margin-top:6px"></div>
+      </div>
+      <b style="display:block;margin:24px 0 10px">How long?</b>
+      <div class="dur" data-seg id="dur"></div>
+      <div class="card2" style="margin-top:12px"><div class="between"><span class="sub">Arrive by</span><b class="mono">6:00 pm</b></div><div class="between" style="margin-top:8px"><span class="sub">Held until</span><b class="mono" id="held">6:15 pm</b></div><div class="between" style="margin-top:8px"><span class="sub">Leave by</span><b class="mono" id="leave">8:00 pm</b></div></div>
+      <b style="display:block;margin:24px 0 10px">At this lot</b>
+      <div class="amen" id="amen"></div>
+      <b style="display:block;margin:24px 0 10px">Good to know</b>
+      <ul style="margin:0;padding-left:18px;color:var(--ink-2);font-size:14.5px;line-height:1.6">
+        <li>Overstay is billed per extra hour at the same rate, automatically.</li>
+        <li>Free cancellation until your start time.</li>
+        <li>Height limit 2.1 m on basement levels.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="bookbar">
+    <div style="flex:1"><div class="price" id="price">₹60</div><div class="sub" id="pfor">for 2 hours · car</div></div>
+    <a class="btn sig press" href="checkout.html" style="min-height:54px;padding:0 26px;font-size:16px">Book spot →</a>
+  </div>
+</div></div>
+<aside class="notes" id="notes"></aside>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="driver.js"></script>
+<script>
+(function () {
+  var b = drv.get(), l = drv.lot(), bike = b.vehicle === 'bike';
+  document.getElementById('area').textContent = l.area;
+  document.getElementById('rating').textContent = l.rating;
+  document.getElementById('name').textContent = l.name;
+  document.getElementById('meta').textContent = l.walk + ' min walk to Brigade Road · ' + l.type + ' · gate: ' + l.gate;
+  document.getElementById('tags').innerHTML = [l.type, l.covered ? 'Covered' : 'Open air', l.ev ? 'EV' : null, l.gate].filter(Boolean).map(function (t, i) { return '<span class="chip ' + (i === 0 ? 'sig' : 'dark') + '" style="animation:fadeUp .5s ' + (0.2 + i * 0.08) + 's var(--ease) both">' + t + '</span>'; }).join('');
+  // animated top-down lot
+  var g = document.getElementById('slotsSvg'), s = '';
+  for (var i = 0; i < 12; i++) { s += '<rect x="' + (12 + i * 31) + '" y="22" width="24" height="96" rx="4"' + (i === 7 ? ' class="slotA"' : '') + (i % 4 === 1 ? ' fill="#5A5852"' : '') + '/>'; s += '<rect x="' + (12 + i * 31) + '" y="182" width="24" height="96" rx="4"' + (i === 3 ? ' class="slotA" style="animation-delay:-3s"' : '') + (i % 3 === 2 ? ' fill="#5A5852"' : '') + '/>'; }
+  g.innerHTML = s;
+  var lv = [['B1', bike ? 0.4 : 0.7], ['B2', bike ? 0.6 : 0.9], ['L1', 0.55]];
+  var total = bike ? l.bike : l.car;
+  document.getElementById('levels').innerHTML = lv.map(function (x, i) {
+    var f = Math.max(0, Math.round(total * (1 - x[1]) * 0.6 + (i === 0 ? 1 : 0)));
+    return '<div class="lvl"><span class="mono">' + x[0] + '</span><span class="tr"><i style="width:' + Math.round(x[1] * 100) + '%;animation-delay:' + (0.3 + i * 0.12) + 's"></i></span><span class="mono" style="text-align:right">' + f + ' free</span></div>';
+  }).join('');
+  var amen = [['Covered', l.covered], ['CCTV + guard', true], ['EV charging', l.ev], ['Bike slots', l.bikeRate > 0], ['Washroom', l.type === 'Mall' || l.type === 'City MLCP'], ['Valet', l.type === 'Hotel']];
+  document.getElementById('amen').innerHTML = amen.filter(function (a) { return a[1]; }).map(function (a) { return '<div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' + a[0] + '</div>'; }).join('');
+  var dur = document.getElementById('dur');
+  dur.innerHTML = [1, 2, 3, 4].map(function (h) { return '<button data-val="' + h + '" aria-pressed="' + (h === b.hours) + '">' + h + 'h<span>' + nillu.money((bike ? l.bikeRate : l.carRate) * h) + '</span></button>'; }).join('');
+  function upd() {
+    var bb = drv.get(), p = drv.price(l, bb), el = document.getElementById('price');
+    el.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 350, easing: 'cubic-bezier(.2,.7,.1,1)' });
+    el.textContent = nillu.money(p);
+    document.getElementById('pfor').textContent = 'for ' + bb.hours + ' hour' + (bb.hours > 1 ? 's' : '') + ' · ' + bb.vehicle;
+    document.getElementById('leave').textContent = (6 + bb.hours) + ':00 pm';
+  }
+  dur.addEventListener('seg', function (e) { drv.set({ hours: +e.detail }); upd(); });
+  upd();
+})();
+</script>
+</body>
+</html>

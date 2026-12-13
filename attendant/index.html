@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/gate-180.png">
+<title>Nillu Gate — attendant app</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/phone.css">
+<style>
+.screen.g{background:var(--paper);color:var(--ink)}
+.g .sub{color:var(--mute)}
+.view{display:none;flex:1;flex-direction:column;min-height:0}.view.on{display:flex;animation:fadeIn .35s var(--ease) both}
+.hdr{padding:max(18px,env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;gap:10px}
+.kn{font-size:13px;color:var(--mute)}
+.gate{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line-2);background:var(--card);border-radius:999px;padding:5px 10px;margin-left:auto;display:flex;align-items:center;gap:6px}
+.body{flex:1;overflow-y:auto;padding:4px 18px 18px;scrollbar-width:none}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bb{border:0;border-radius:24px;min-height:128px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font-weight:600;font-size:19px;letter-spacing:-.02em}
+.bb small{font-weight:400;font-size:13px;opacity:.75}
+.bb svg{width:28px;height:28px}
+.bb.y{background:var(--signal);color:var(--ink);box-shadow:0 14px 30px -18px rgba(138,109,0,.6);grid-column:1/-1;min-height:150px}
+.bb.d{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.cnt div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.cnt b{display:block;font-size:26px;letter-spacing:-.04em}
+.arr{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.g .plate{background:#fff}
+/* scanner */
+.vf{position:relative;flex:1;margin:0 14px;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#2C2C28,#0E0E0C)}
+.vf .tgt{position:absolute;left:12%;right:12%;top:30%;height:30%}
+.vf .tgt i{position:absolute;width:34px;height:34px;border:4px solid #FFD60A}
+.vf .tgt i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.vf .tgt i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.vf .tgt i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.vf .tgt i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.vf .tgt{animation:breathe 2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.04)}}
+.vf .ln{position:absolute;left:14%;right:14%;height:2px;background:#FFD60A;box-shadow:0 0 16px 3px rgba(255,214,10,.6);animation:sweep 1.8s ease-in-out infinite}
+@keyframes sweep{0%,100%{top:32%}50%{top:58%}}
+.vf .pl{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-family:var(--mono);font-size:22px;background:#F3F1EC;color:#0E0E0C;padding:8px 14px;border-radius:6px;opacity:.35;letter-spacing:.04em}
+.ocr{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-family:var(--mono);font-size:15px;color:#FFD60A}
+.ocr .c{animation:blink 1s steps(1) infinite}
+/* result */
+.res{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;clip-path:circle(0% at 50% 50%);transition:clip-path .7s var(--ease-io)}
+.res.on{clip-path:circle(150% at 50% 50%)}
+.res.ok{background:#1F7A4D}.res.walk{background:#FFD60A;color:#0E0E0C}.res.bad{background:#B3261E}
+.res h2{margin:0;font-size:40px;letter-spacing:-.05em;line-height:1}
+.res .chk circle{stroke-dasharray:190;stroke-dashoffset:190}.res.on .chk circle{animation:dash .6s .2s var(--ease) forwards}
+.res .chk path{stroke-dasharray:50;stroke-dashoffset:50}.res.on .chk path{animation:dash .4s .65s var(--ease) forwards}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.keys button{min-height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-family:var(--mono)}
+.keys button:active{background:var(--signal)}
+.entry{font-family:var(--mono);font-size:30px;text-align:center;background:#fff;border:2px solid var(--ink);color:#0E0E0C;border-radius:10px;padding:12px;letter-spacing:.06em;min-height:62px}
+.entry .c{animation:blink 1s steps(1) infinite}
+.seg4{display:flex;gap:8px;margin:12px 0}
+.seg4 button{flex:1;min-height:52px;border-radius:14px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);font-weight:600}
+.seg4 button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bot{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:8px 4px 22px;background:var(--card)}
+.bot button{border:0;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;min-height:48px;justify-content:center}
+.bot button svg{width:22px;height:22px}
+.bot button[aria-pressed=true]{color:var(--ink);font-weight:600}.bot button[aria-pressed=true] svg{background:var(--signal);border-radius:10px;padding:3px;width:30px;height:30px}
+.bill{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:12px}
+.bill .r{display:flex;justify-content:space-between;padding:7px 0;font-size:15px}
+.bill .t{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:22px;font-weight:600}
+.qr2{width:150px;height:150px;margin:12px auto 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+@media (min-width:900px){
+.screen.g>.bot{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--line)}
+.screen.g>.bot::before{content:"nillu. gate";font-weight:700;font-size:21px;letter-spacing:-.04em;padding:0 10px 22px}
+.bot button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:10px 12px;border-radius:12px;min-height:48px}
+.bot button[aria-pressed=true]{background:var(--paper)}
+.view{width:100%;max-width:860px;margin:0 auto}
+.hdr{padding:32px 32px 14px}.body{padding:4px 32px 32px}
+.bigbtns{grid-template-columns:2fr 1fr 1fr}.bb.y{grid-column:auto;min-height:170px}.bb{min-height:170px}
+.vf{margin:0 32px;min-height:420px}
+#v-scan>div:last-of-type{padding:18px 32px 32px}
+}
+</style>
+</head>
+<body class="phone-app" data-app="attendant">
+<div class="stagewrap">
+<aside class="presenter">
+  <span class="kick mono up">Nillu · Attendant app (Android)</span>
+  <h1>At the gate</h1>
+  <p>For the people who actually run the lots. Kannada first, big buttons, works with gloves and in bright sun.</p>
+  <ol><li><a href="#" data-go="home" class="cur">Today's gate</a></li><li><a href="#" data-go="scan">Scan a plate or QR</a></li><li><a href="#" data-go="walk">Walk-in entry</a></li><li><a href="#" data-go="exit">Exit &amp; collect</a></li><li><a href="#" data-go="shift">Close shift</a></li></ol>
+</aside>
+<div class="device"><div class="screen g" id="scr">
+
+  <section class="view on" id="v-home">
+    <div class="hdr"><div><div class="kn">ನಮಸ್ಕಾರ, ಸುರೇಶ್</div><b style="font-size:22px;letter-spacing:-.03em">Good evening, Suresh</b></div><span class="gate"><span class="dot live"></span>EXIT 1</span></div>
+    <div class="body">
+      <div class="cnt"><div><span class="mono up sub" style="font-size:10.5px">ಬರಲಿದೆ · Due</span><b data-count="12">12</b></div><div><span class="mono up sub" style="font-size:10.5px">ಒಳಗೆ · Inside</span><b data-count="146">146</b></div><div><span class="mono up sub" style="font-size:10.5px">ಖಾಲಿ · Free</span><b data-count="38">38</b></div></div>
+      <div class="bigbtns">
+        <button class="bb y press" data-go="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><span>ಸ್ಕ್ಯಾನ್ · Scan plate or QR<br><small>Point at the number plate</small></span></button>
+        <button class="bb d press" data-go="walk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Walk-in<br><small>ಹೊಸ ವಾಹನ</small></span></button>
+        <button class="bb d press" data-go="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg><span>Exit &amp; collect<br><small>ಹೊರಗೆ</small></span></button>
+      </div>
+      <div class="between" style="margin:20px 0 4px"><b>Arriving next · ಮುಂದೆ</b><span class="mono sub" style="font-size:12px">Nillu bookings</span></div>
+      <div id="arr"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-scan" style="position:relative">
+    <div class="hdr"><button class="iconbtn" data-go="home" aria-label="Back" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><b>ಸ್ಕ್ಯಾನ್ · Scan</b><span class="gate">AUTO</span></div>
+    <div class="vf"><div class="pl" id="ghost">KA 05 MX 2291</div><div class="tgt"><i></i><i></i><i></i><i></i></div><div class="ln"></div><div class="ocr" id="ocr">Looking for a plate<span class="c">_</span></div></div>
+    <div style="padding:14px 18px 26px;display:flex;gap:10px"><button class="btn sig press" style="flex:1;min-height:56px" id="doScan">Read now</button><button class="btn ghost press" style="min-height:56px" id="doQR">QR</button></div>
+    <div class="res" id="res" aria-live="assertive"></div>
+  </section>
+
+  <section class="view" id="v-walk">
+    <div class="hdr"><button class="iconbtn" data-go="home" aria-label="Back" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><b>Walk-in · ಹೊಸ ವಾಹನ</b></div>
+    <div class="body">
+      <div class="entry" id="entry">KA <span class="c">_</span></div>
+      <div class="seg4" data-seg id="vt"><button data-val="car" aria-pressed="true">Car · ಕಾರ್</button><button data-val="bike" aria-pressed="false">Bike · ಬೈಕ್</button></div>
+      <div class="keys" id="keys"></div>
+      <button class="btn sig block press" id="issue" style="min-height:58px;margin-top:12px;font-size:17px">Issue e-ticket by SMS</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-exit">
+    <div class="hdr"><button class="iconbtn" data-go="home" aria-label="Back" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><b>Exit · ಹೊರಗೆ</b></div>
+    <div class="body">
+      <div class="between"><span class="plate" style="font-size:18px">KA 41 P 6620</span><span class="chip">Walk-in · car</span></div>
+      <div class="bill"><div class="r"><span class="sub">In</span><span class="mono">4:12 pm</span></div><div class="r"><span class="sub">Out</span><span class="mono" id="out">now</span></div><div class="r"><span class="sub">Duration</span><span class="mono">2h 41m</span></div><div class="r t"><span>Collect</span><span class="mono">₹90</span></div></div>
+      <div class="qr2"><svg viewBox="0 0 21 21" width="100%" height="100%" shape-rendering="crispEdges" id="upi"></svg></div>
+      <p class="sub" style="text-align:center;margin:8px 0 14px">Driver scans to pay by UPI · ಯುಪಿಐ</p>
+      <div style="display:flex;gap:10px"><button class="btn sig press" style="flex:1;min-height:56px" id="paid">UPI received</button><button class="btn ghost press" style="min-height:56px" id="cash">Cash ₹90</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-shift">
+    <div class="hdr"><b style="font-size:22px">Shift · 2 pm – 10 pm</b></div>
+    <div class="body">
+      <div class="cnt"><div><span class="mono up sub" style="font-size:10.5px">Check-ins</span><b data-count="86">86</b></div><div><span class="mono up sub" style="font-size:10.5px">Walk-ins</span><b data-count="19">19</b></div><div><span class="mono up sub" style="font-size:10.5px">Exits</span><b data-count="73">73</b></div></div>
+      <div class="bill"><div class="r"><span class="sub">UPI collected</span><span class="mono">₹6,480</span></div><div class="r"><span class="sub">Cash collected</span><span class="mono">₹1,240</span></div><div class="r t"><span>Hand over cash</span><span class="mono">₹1,240</span></div></div>
+      <p class="sub" style="margin:14px 0">Your supervisor Manjunath confirms the cash with an OTP on his phone.</p>
+      <button class="btn sig block press" style="min-height:58px" onclick="nToast('OTP sent to Manjunath · shift closed')">Close shift · ಮುಗಿಸಿ</button>
+    </div>
+  </section>
+
+  <nav class="bot" data-seg id="bot"><button data-val="home" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9H4z"/></svg>ಮನೆ · Home</button><button data-val="scan" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg>Scan</button><button data-val="exit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Exit</button><button data-val="shift" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Shift</button></nav>
+</div></div>
+<aside class="notes"><b>Why it matters</b><p>Most Bengaluru lots run on attendants who handle cash. If the app doesn't work for them, they'll ignore it and bookings leak.</p><b>Design choices</b><p>Kannada labels first, 56 px buttons, no small text in the main actions, dark screen for glare.</p><b>Tip</b><p>Hit Scan, then “Read now” a few times: bookings, walk-ins and an expired pass each show a different result.</p></aside>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script>
+(function () {
+  function go(v) {
+    document.querySelectorAll('.view').forEach(function (x) { x.classList.toggle('on', x.id === 'v-' + v); });
+    document.querySelectorAll('#bot button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-val') === v ? 'true' : 'false'); });
+    document.querySelectorAll('.presenter a[data-go]').forEach(function (a) { a.classList.toggle('cur', a.getAttribute('data-go') === v); });
+    document.getElementById('res').classList.remove('on');
+    if (v === 'home' || v === 'shift') nillu.refreshCounters();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]'); if (!t) return; e.preventDefault(); go(t.getAttribute('data-go'));
+  });
+  document.getElementById('bot').addEventListener('seg', function (e) { go(e.detail); });
+
+  var P = NILLU_DATA.plates, N = NILLU_DATA.people;
+  document.getElementById('arr').innerHTML = [0, 1, 2, 3, 4].map(function (i) {
+    return '<div class="arr" style="animation:fadeUp .5s ' + (0.1 + i * 0.06) + 's var(--ease) both"><span class="plate">' + P[i + 2] + '</span><span style="flex:1;font-size:14px">' + N[i + 2] + '<br><span class="sub">' + (i % 2 ? 'Bike' : 'Car') + ' · slot B1-' + (12 + i) + '</span></span><span class="mono" style="font-weight:500">' + (5 + i * 4) + ' min</span></div>';
+  }).join('');
+
+  // scanning
+  var outcomes = [
+    { cls: 'ok', t: 'ಸರಿ · Booked', d: 'Slot B1-14 · paid on Nillu', s: 'Gate opening…' },
+    { cls: 'ok', t: 'ಸರಿ · Monthly pass', d: 'Tenant · reserved bay B2-20', s: 'Gate opening…' },
+    { cls: 'walk', t: 'Walk-in', d: 'No booking for this plate', s: 'Issue an e-ticket' },
+    { cls: 'bad', t: 'ಪಾಸ್ ಮುಗಿದಿದೆ · Pass expired', d: 'Expired 3 Dec · ask to renew', s: 'Charge as walk-in' }
+  ], k = 0;
+  function scan(isQR) {
+    var o = outcomes[k % outcomes.length], plate = P[k % P.length]; k++;
+    var ocr = document.getElementById('ocr'), ghost = document.getElementById('ghost');
+    ghost.textContent = plate; ghost.style.opacity = '.35';
+    var i = 0; ocr.innerHTML = '';
+    var iv = setInterval(function () {
+      i++; ocr.innerHTML = (isQR ? 'QR ' : '') + plate.slice(0, i) + '<span class="c">_</span>';
+      if (i >= plate.length) {
+        clearInterval(iv); ghost.style.opacity = '1';
+        setTimeout(function () {
+          var r = document.getElementById('res');
+          r.className = 'res ' + o.cls;
+          r.innerHTML = (o.cls !== 'bad' ? '<svg class="chk" width="96" height="96" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><circle cx="32" cy="32" r="29"/><path d="' + (o.cls === 'ok' ? 'M19 33l9 9 17-19' : 'M32 18v18M32 44v2') + '"/></svg>' : '<svg class="chk" width="96" height="96" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><circle cx="32" cy="32" r="29"/><path d="M22 22l20 20M42 22 22 42"/></svg>') +
+            '<span class="plate" style="font-size:18px">' + plate + '</span><h2>' + o.t + '</h2><p style="margin:0;font-size:16px;opacity:.85">' + o.d + '</p><button class="btn press" style="margin-top:14px;min-height:54px;' + (o.cls === 'walk' ? '' : 'background:#F3F1EC;color:#0E0E0C;border-color:#F3F1EC') + '" data-next="' + (o.cls === 'walk' || o.cls === 'bad' ? 'walk' : 'home') + '">' + o.s + ' →</button>';
+          requestAnimationFrame(function () { r.classList.add('on'); });
+          if (navigator.vibrate) navigator.vibrate(o.cls === 'bad' ? [80, 60, 80] : 60);
+        }, 250);
+      }
+    }, 55);
+  }
+  document.getElementById('doScan').addEventListener('click', function () { scan(false); });
+  document.getElementById('doQR').addEventListener('click', function () { scan(true); });
+  document.getElementById('res').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-next]'); if (!b) return;
+    var n = b.getAttribute('data-next'); if (n === 'home') nToast('Gate opened · ಗೇಟ್ ತೆರೆಯಲಾಗಿದೆ'); go(n);
+  });
+
+  // walk-in keypad
+  var val = 'KA ', keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'AB', '0', '⌫'];
+  var kp = document.getElementById('keys');
+  kp.innerHTML = keys.map(function (x) { return '<button data-k="' + x + '" aria-label="' + (x === '⌫' ? 'Delete' : x) + '">' + x + '</button>'; }).join('');
+  function show() { document.getElementById('entry').innerHTML = val + '<span class="c">_</span>'; }
+  kp.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var x = b.getAttribute('data-k');
+    if (x === '⌫') val = val.length > 3 ? val.slice(0, -1) : val;
+    else if (x === 'AB') val += (val.replace(/ /g, '').length === 4 ? ' ' : '') + 'MX'.charAt(val.length % 2);
+    else { if ([5, 8].indexOf(val.length) > -1) val += ' '; val += x; }
+    show();
+  });
+  document.getElementById('issue').addEventListener('click', function () { nToast('E-ticket sent by SMS · in at ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })); val = 'KA '; show(); setTimeout(function () { go('home'); }, 900); });
+
+  // exit
+  var s = 5, q = '<rect width="21" height="21" fill="#fff"/>';
+  function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+  for (var y = 0; y < 21; y++) for (var x = 0; x < 21; x++) { var f = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13); if (!f && rnd() > .5) q += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>'; }
+  [[0, 0], [14, 0], [0, 14]].forEach(function (p) { q += '<rect x="' + p[0] + '" y="' + p[1] + '" width="7" height="7"/><rect x="' + (p[0] + 1) + '" y="' + (p[1] + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (p[0] + 2) + '" y="' + (p[1] + 2) + '" width="3" height="3"/>'; });
+  document.getElementById('upi').innerHTML = q;
+  document.getElementById('out').textContent = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  document.getElementById('paid').addEventListener('click', function () { nToast('₹90 received by UPI · gate opening'); setTimeout(function () { go('home'); }, 900); });
+  document.getElementById('cash').addEventListener('click', function () { nToast('₹90 cash logged to your shift'); setTimeout(function () { go('home'); }, 900); });
+})();
+</script>
+</body>
+</html>

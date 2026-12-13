@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/driver-180.png">
+<title>Nillu — Driver app · Profile</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/phone.css">
+<style>
+.av{width:72px;height:72px;border-radius:50%;background:var(--signal);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;animation:pop .6s var(--ease) both}
+.sect{margin-top:24px}
+.sect h2{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:500;margin:0 0 8px}
+.item{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:15.5px}
+.item .sub{margin-left:auto}
+.sw{appearance:none;width:46px;height:28px;border-radius:999px;background:var(--line-2);position:relative;transition:background .25s;margin-left:auto;cursor:pointer}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .3s var(--ease)}
+.sw:checked{background:var(--ink)}.sw:checked::after{transform:translateX(18px)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stats b{display:block;font-size:22px;letter-spacing:-.04em}
+</style>
+</head>
+<body class="phone-app" data-app="driver" data-screen="profile">
+<div class="stagewrap">
+<aside class="presenter" id="presenter"></aside>
+<div class="device"><div class="screen">
+  <div class="scroll"><div class="pad stagger">
+    <div class="row"><div class="av">A</div><div><b style="font-size:22px;letter-spacing:-.03em" id="hi">Ananya Rao</b><br><span class="sub">+91 98•• ••21 · Koramangala</span></div></div>
+    <div class="stats"><div><span class="mono up mute">Bookings</span><b data-count="23">23</b></div><div><span class="mono up mute">Hours saved</span><b data-count="6.5" data-dec="1">6.5</b></div><div><span class="mono up mute">Spent</span><b data-count="1840" data-prefix="₹">₹1,840</b></div></div>
+    <div class="sect"><h2>Vehicles</h2>
+      <div class="item"><span class="plate">KA 05 MX 2291</span><span>Hyundai i20</span><span class="chip">Default</span></div>
+      <div class="item"><span class="plate">KA 05 KE 3390</span><span>Honda Activa</span><span class="sub">Bike</span></div>
+      <div class="item"><button class="btn ghost sm" onclick="nToast('Scan your RC to add a vehicle')">+ Add vehicle</button></div>
+    </div>
+    <div class="sect"><h2>Language · ಭಾಷೆ</h2>
+      <div class="seg2" data-seg id="lang"><button data-val="kn" aria-pressed="false">ಕನ್ನಡ</button><button data-val="en" aria-pressed="true">English</button><button data-val="hi" aria-pressed="false">हिंदी</button></div>
+    </div>
+    <div class="sect"><h2>Preferences</h2>
+      <label class="item">Remind me 15 min before end<input class="sw" type="checkbox" checked></label>
+      <label class="item">Receipts on WhatsApp<input class="sw" type="checkbox" checked></label>
+      <label class="item">Prefer covered lots<input class="sw" type="checkbox"></label>
+    </div>
+    <div class="sect"><h2>Payments</h2>
+      <div class="item">UPI · ananya@okbank<span class="sub">Default</span></div>
+      <div class="item">Nillu wallet<span class="sub">₹240</span></div>
+    </div>
+    <div class="sect"><h2>Help</h2>
+      <div class="item">Report a problem at a lot<span class="sub">→</span></div>
+      <div class="item">Refunds and cancellations<span class="sub">→</span></div>
+    </div>
+  </div></div>
+  <nav class="tabs" id="tabs" aria-label="App"></nav>
+</div></div>
+<aside class="notes" id="notes"></aside>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="driver.js"></script>
+<script>(function(){var T={kn:'ನಮಸ್ಕಾರ, ಅನನ್ಯ',en:'Ananya Rao',hi:'नमस्ते, अनन्या'};document.getElementById('lang').addEventListener('seg',function(e){var h=document.getElementById('hi');h.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:400});h.textContent=T[e.detail];nToast(e.detail==='kn'?'ಭಾಷೆ ಬದಲಾಯಿಸಲಾಗಿದೆ':e.detail==='hi'?'भाषा बदल दी गई':'Language updated');});})();</script>
+</body>
+</html>

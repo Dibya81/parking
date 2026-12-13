@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu for parking owners</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<style>
+.hd{position:sticky;top:0;z-index:50;background:rgba(243,241,236,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hd .in{max-width:1360px;margin:0 auto;padding:0 32px;height:68px;display:flex;align-items:center;gap:28px}
+.logo{font-weight:700;font-size:23px;letter-spacing:-.045em;text-decoration:none}.logo i{font-style:normal;color:#E0B400}
+.hd nav{margin-left:auto;display:flex;gap:26px;align-items:center;font-size:15px}.hd nav a:not(.btn){text-decoration:none}
+@media (max-width:760px){.hd nav a:not(.btn){display:none}}
+.wrap{max-width:1360px;margin:0 auto;padding:0 32px}
+.h1{margin:0;font-size:clamp(42px,6vw,96px);line-height:.88;letter-spacing:-.058em;font-weight:600}
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.04em}.w>span{display:inline-block;animation:rise 1s var(--ease) both}
+.h2{margin:0;font-size:clamp(32px,3.8vw,60px);line-height:.92;letter-spacing:-.052em;font-weight:600}
+.g{color:var(--mute-2)}
+
+/* split hero with live occupancy board */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px;align-items:center;padding:72px 0 96px}
+@media (max-width:960px){.hero{grid-template-columns:1fr}}
+.board{background:var(--ink);color:var(--paper);border-radius:var(--r-l);padding:28px;animation:fadeUp 1s .4s var(--ease) both}
+.slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:22px 0}
+.slot{aspect-ratio:1/1.6;border-radius:3px;background:var(--night-3);transition:background .6s var(--ease)}
+.slot.b{background:var(--signal)}.slot.o{background:#5A5852}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpis div{border-top:1px solid var(--night-3);padding-top:12px}
+.kpis b{display:block;font-size:30px;letter-spacing:-.04em;font-weight:600}
+
+/* stacked sector cards */
+.stack{position:relative;padding-bottom:10vh}
+.card{position:sticky;top:96px;min-height:520px;border-radius:var(--r-l);padding:44px;margin-bottom:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;transform-origin:top center;transition:transform .2s linear,filter .2s linear;box-shadow:0 -1px 0 rgba(0,0,0,.04)}
+@media (max-width:900px){.card{grid-template-columns:1fr;padding:28px;top:80px}}
+.card h3{margin:0 0 14px;font-size:clamp(26px,2.4vw,38px);letter-spacing:-.045em;line-height:.95;font-weight:600}
+.card ul{list-style:none;margin:28px 0 0;padding:0}
+.card li{padding:13px 0;border-top:1px solid currentColor;display:flex;justify-content:space-between;gap:16px;font-size:16px}
+.card li span:last-child{opacity:.7;font-family:var(--mono);font-size:12.5px;text-transform:uppercase}
+.c1{background:var(--card);border:1px solid var(--line)}.c2{background:var(--ink);color:var(--paper)}.c3{background:var(--signal)}.c4{background:var(--paper-2);border:1px solid var(--line)}.c5{background:#1B1B18;color:var(--paper)}
+.vis{border-radius:20px;background:rgba(127,127,127,.12);position:relative;overflow:hidden;min-height:300px}
+
+/* earnings calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;padding:150px 0}
+@media (max-width:900px){.calc{grid-template-columns:1fr}}
+.field{padding:22px 0;border-top:1px solid var(--line)}
+.field label{display:flex;justify-content:space-between;font-weight:500;font-size:17px;margin-bottom:14px}
+input[type=range]{width:100%;accent-color:#0E0E0C;height:28px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line-2);background:transparent;padding:10px 16px;border-radius:999px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.out{background:var(--ink);color:var(--paper);border-radius:var(--r-l);padding:40px;align-self:start;position:sticky;top:96px}
+.out .big{font-size:clamp(44px,4.6vw,72px);letter-spacing:-.06em;font-weight:600;line-height:1}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin:28px 0}
+.bars i{flex:1;background:var(--night-3);border-radius:3px 3px 0 0;transform-origin:bottom;transition:height .6s var(--ease),background .3s}
+.bars i.hi{background:var(--signal)}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:0 0 150px}
+@media (max-width:900px){.steps3{grid-template-columns:1fr}}
+.steps3 div{border-top:2px solid var(--ink);padding-top:20px}
+.steps3 b{font-size:24px;letter-spacing:-.03em;font-weight:600;display:block;margin:10px 0 8px}
+</style>
+</head>
+<body data-app="website">
+<header class="hd"><div class="in">
+  <a class="logo" href="index.html">nillu<i>.</i></a><span class="mono mute up">For owners</span>
+  <nav><a href="index.html">For drivers</a><a href="#sectors">Sectors</a><a href="#earn">Earnings</a><a class="btn sm" href="../partner/index.html">Partner login</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="mono up mute" style="margin:0 0 34px">(00) Nillu for parking owners</p>
+      <h1 class="h1"><span class="w"><span>Fill</span></span> <span class="w"><span style="animation-delay:.07s">every</span></span><br><span class="w"><span style="animation-delay:.14s">empty</span></span> <span class="w"><span style="animation-delay:.21s;color:var(--mute-2)">bay.</span></span></h1>
+      <p style="margin:32px 0 32px;max-width:460px;font-size:19px;color:var(--ink-2);animation:fadeUp 1s .5s var(--ease) both">Listing is free. We bring the drivers, you set the rules, and payouts land the next day. Bengaluru's paid-parking rules make empty off-street space worth booking.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;animation:fadeUp 1s .65s var(--ease) both"><a class="btn sig" href="#earn">Estimate earnings</a><a class="btn ghost" href="../partner/index.html">See the console</a></div>
+    </div>
+    <div class="board" aria-label="Sample live occupancy board">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="mono up" style="color:var(--mute-2)">Sample · Level B1 · live</span><span class="chip sig"><span class="dot live" style="background:var(--ink)"></span>Live</span></div>
+      <div class="slots" id="slots"></div>
+      <div class="kpis">
+        <div><span class="mono up" style="color:var(--mute-2)">Occupied</span><b id="occ">0%</b></div>
+        <div><span class="mono up" style="color:var(--mute-2)">Booked via Nillu</span><b id="bk">0</b></div>
+        <div><span class="mono up" style="color:var(--mute-2)">Today</span><b id="rev">₹0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sectors">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:48px">
+      <h2 class="h2 reveal">One console.<br><span class="g">Five ways to run it.</span></h2>
+      <p class="mono up mute reveal">(01) Choose your sector</p>
+    </div>
+    <div class="stack" id="stack">
+      <article class="card c1"><div><span class="mono up mute">01 / Malls</span><h3>Weekend peaks, without the queue on the main road.</h3><p style="font-size:18px;color:var(--ink-2);margin:0">Separate visitor, tenant and staff rules. Pre-booked fast lanes on peak days. Works with the FASTag and number-plate gates you already have.</p>
+        <ul><li><span>Visitor vs tenant pricing</span><span>Rules</span></li><li><span>Shops pay for customer parking</span><span>Validation</span></li><li><span>Pre-booked entry slots</span><span>Peak days</span></li></ul></div>
+        <div class="vis" aria-hidden="true"><svg viewBox="0 0 400 300" width="100%" height="100%"><g fill="none" stroke="#0E0E0C" stroke-width="1.5"><rect x="40" y="40" width="320" height="220" rx="10"/></g><g fill="#0E0E0C"><rect x="70" y="70" width="30" height="50" rx="3"/><rect x="108" y="70" width="30" height="50" rx="3"/><rect x="146" y="70" width="30" height="50" rx="3"/><rect x="184" y="70" width="30" height="50" rx="3" fill="#FFD60A"/><rect x="222" y="70" width="30" height="50" rx="3"/><rect x="260" y="70" width="30" height="50" rx="3"/><rect x="298" y="70" width="30" height="50" rx="3"/></g><path d="M40 190 H360" stroke="#FFD60A" stroke-width="6" stroke-dasharray="14 10"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="1.2s" repeatCount="indefinite"/></path><text x="56" y="236" font-family="JetBrains Mono" font-size="12" fill="#6B6A65">FAST LANE · PRE-BOOKED</text></svg></div></article>
+      <article class="card c2"><div><span class="mono up" style="color:var(--mute-2)">02 / Offices &amp; tech parks</span><h3>Staff by day. Paid public parking by night.</h3><p style="font-size:18px;color:#C9C6BE;margin:0">Employees book tomorrow's slot in 15 minutes, not 15 emails. After 7 pm and on weekends, spare bays open to the public.</p>
+        <ul style="border-color:var(--night-3)"><li style="border-color:var(--night-3)"><span>Daily slot booking for staff</span><span>HR rules</span></li><li style="border-color:var(--night-3)"><span>Release to public after hours</span><span>Revenue</span></li><li style="border-color:var(--night-3)"><span>Usage report per floor</span><span>Planning</span></li></ul></div>
+        <div class="vis" style="background:var(--night-2)" aria-hidden="true"><svg viewBox="0 0 400 300" width="100%" height="100%"><g font-family="JetBrains Mono" font-size="11" fill="#8C8A83"><text x="40" y="60">09:00</text><text x="40" y="130">19:00</text><text x="40" y="200">23:00</text></g><rect x="100" y="46" width="250" height="22" rx="4" fill="#3A3935"/><rect x="100" y="46" width="0" height="22" rx="4" fill="#F3F1EC"><animate attributeName="width" values="0;230;230" dur="3s" repeatCount="indefinite"/></rect><rect x="100" y="116" width="250" height="22" rx="4" fill="#3A3935"/><rect x="100" y="116" width="0" height="22" rx="4" fill="#FFD60A"><animate attributeName="width" values="0;0;170;170" dur="3s" repeatCount="indefinite"/></rect><rect x="100" y="186" width="250" height="22" rx="4" fill="#3A3935"/><rect x="100" y="186" width="0" height="22" rx="4" fill="#FFD60A"><animate attributeName="width" values="0;0;0;90" dur="3s" repeatCount="indefinite"/></rect><text x="100" y="250" font-family="JetBrains Mono" font-size="11" fill="#8C8A83">STAFF → PUBLIC</text></svg></div></article>
+      <article class="card c3"><div><span class="mono up">03 / Apartments &amp; RWAs</span><h3>Spare slots pay for the society, not the street.</h3><p style="font-size:18px;color:var(--ink-2);margin:0">The committee approves which spares are shared. Neighbours get monthly passes as resident permits start to cost ₹15,000 to ₹25,000 a year.</p>
+        <ul><li><span>Committee approval</span><span>Control</span></li><li><span>Monthly passes for neighbours</span><span>UPI Autopay</span></li><li><span>Visitor passes for residents</span><span>Security</span></li></ul></div>
+        <div class="vis" style="background:rgba(14,14,12,.08)" aria-hidden="true"><svg viewBox="0 0 400 300" width="100%" height="100%"><g fill="#0E0E0C"><rect x="60" y="60" width="80" height="180" rx="6"/><rect x="160" y="100" width="80" height="140" rx="6"/><rect x="260" y="40" width="80" height="200" rx="6"/></g><g fill="#FFD60A"><rect x="72" y="78" width="16" height="16"/><rect x="112" y="118" width="16" height="16"><animate attributeName="opacity" values="1;.2;1" dur="2s" repeatCount="indefinite"/></rect><rect x="172" y="160" width="16" height="16"/><rect x="292" y="70" width="16" height="16"><animate attributeName="opacity" values=".2;1;.2" dur="2.4s" repeatCount="indefinite"/></rect></g></svg></div></article>
+      <article class="card c4"><div><span class="mono up mute">04 / City car parks &amp; metro lots</span><h3>The city's empty multi-levels, finally full.</h3><p style="font-size:18px;color:var(--ink-2);margin:0">Fixed government rates, attendant shifts and cash reconciliation, with reports ready for the corporation and, later, the GBA parking portal.</p>
+        <ul><li><span>Government rate cards</span><span>Compliance</span></li><li><span>Shift and cash reports</span><span>Audit</span></li><li><span>Park-and-ride passes</span><span>Metro</span></li></ul></div>
+        <div class="vis" aria-hidden="true"><svg viewBox="0 0 400 300" width="100%" height="100%"><g fill="none" stroke="#0E0E0C" stroke-width="1.5"><path d="M60 240 V100 L200 50 L340 100 V240 Z"/><path d="M60 140 H340 M60 190 H340"/></g><g fill="#FFD60A"><rect x="80" y="150" width="0" height="30"><animate attributeName="width" values="0;240" dur="2.6s" repeatCount="indefinite"/></rect><rect x="80" y="200" width="0" height="30"><animate attributeName="width" values="0;160" dur="2.6s" repeatCount="indefinite"/></rect></g></svg></div></article>
+      <article class="card c5"><div><span class="mono up" style="color:var(--mute-2)">05 / Plots &amp; driveways</span><h3>Got a driveway near a metro station? List it in five minutes.</h3><p style="font-size:18px;color:#C9C6BE;margin:0">A simple phone app, not a dashboard. Set the hours you're away, see who's booked, and get paid by UPI.</p>
+        <ul><li style="border-color:var(--night-3)"><span>Photo and KYC check</span><span>Trust</span></li><li style="border-color:var(--night-3)"><span>Hourly, daily or monthly</span><span>Flexible</span></li><li style="border-color:var(--night-3)"><span>Earnings by UPI</span><span>T+1</span></li></ul>
+        <a class="btn sig" style="margin-top:28px" href="../partner/host.html">See the host app →</a></div>
+        <div class="vis" style="background:var(--night-2);display:flex;align-items:center;justify-content:center" aria-hidden="true"><div style="width:180px;height:300px;border-radius:28px;border:2px solid #3A3935;padding:18px;display:flex;flex-direction:column;gap:10px"><span class="mono up" style="color:#8C8A83">This month</span><b style="font-size:34px;letter-spacing:-.04em" data-count="4280" data-prefix="₹">₹4,280</b><div style="height:6px;background:#3A3935;border-radius:3px;overflow:hidden"><div style="height:100%;width:72%;background:#FFD60A;animation:drawX 2s var(--ease) both;transform-origin:left"></div></div><span class="mono" style="color:#8C8A83">18 bookings</span></div></div></article>
+    </div>
+  </section>
+
+  <section class="calc" id="earn">
+    <div>
+      <p class="mono up mute reveal" style="margin:0 0 24px">(02) Earnings estimate</p>
+      <h2 class="h2 reveal" style="margin-bottom:40px">What could<br><span class="g">your space earn?</span></h2>
+      <div class="field reveal"><label>Type of space</label><div class="seg" data-seg id="type"><button data-val="mall" aria-pressed="false">Mall</button><button data-val="office" aria-pressed="true">Office</button><button data-val="apt" aria-pressed="false">Apartment</button><button data-val="plot" aria-pressed="false">Plot</button></div></div>
+      <div class="field reveal"><label for="slots-r">Spare car slots <b class="mono" id="slotsV">20</b></label><input type="range" id="slots-r" min="1" max="200" value="20"></div>
+      <div class="field reveal"><label for="hours-r">Hours a day available <b class="mono" id="hoursV">6</b></label><input type="range" id="hours-r" min="2" max="24" value="6"></div>
+      <div class="field reveal"><label for="rate-r">Rate per hour <b class="mono" id="rateV">₹40</b></label><input type="range" id="rate-r" min="10" max="100" step="5" value="40"></div>
+    </div>
+    <div class="out reveal" aria-live="polite">
+      <span class="mono up" style="color:var(--mute-2)">Estimated payout per month</span>
+      <div class="big" id="est">₹0</div>
+      <div class="bars" id="bars"></div>
+      <p class="mono" style="color:var(--mute-2);margin:0">Assumes <span id="fillV">45%</span> of offered hours get booked, minus a 15% Nillu fee. Illustrative only: real figures depend on demand in your area.</p>
+    </div>
+  </section>
+
+  <section class="steps3">
+    <div class="reveal"><span class="mono up mute">01</span><b>Tell us about the space</b><p class="mute" style="margin:0">Location, slots, car or bike, and opening hours.</p></div>
+    <div class="reveal d1"><span class="mono up mute">02</span><b>We verify it on site</b><p class="mute" style="margin:0">Photos, KYC and a gate check. Usually within 48 hours.</p></div>
+    <div class="reveal d2"><span class="mono up mute">03</span><b>Go live and get paid</b><p class="mute" style="margin:0">Bookings appear in your console. Payouts land the next day.</p></div>
+  </section>
+</main>
+
+<footer class="wrap" style="padding:60px 32px 90px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap">
+  <a class="logo" href="index.html">nillu<i>.</i></a>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="../partner/index.html">Open partner console</a><a class="btn ghost" href="index.html">Back to drivers</a></div>
+</footer>
+
+<script src="../assets/js/app.js"></script>
+<script>
+(function () {
+  // live occupancy board
+  var slots = document.getElementById('slots'), html = '';
+  for (var i = 0; i < 60; i++) html += '<div class="slot"></div>';
+  slots.innerHTML = html;
+  var els = slots.children, bk = 0, rev = 0;
+  function tick() {
+    var occ = 0;
+    for (var i = 0; i < els.length; i++) {
+      var r = Math.random();
+      if (r < 0.05) els[i].className = 'slot';
+      else if (r < 0.12) els[i].className = 'slot o';
+      else if (r < 0.15) { els[i].className = 'slot b'; bk++; rev += 60; }
+      if (els[i].className !== 'slot') occ++;
+    }
+    document.getElementById('occ').textContent = Math.round(occ / els.length * 100) + '%';
+    document.getElementById('bk').textContent = bk;
+    document.getElementById('rev').textContent = nillu.money(rev);
+  }
+  for (var k = 0; k < 6; k++) tick();
+  setInterval(tick, 1400);
+
+  // stacked cards: earlier cards shrink and dim as the next one covers them
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  function stack() {
+    cards.forEach(function (c, i) {
+      var next = cards[i + 1]; if (!next) return;
+      var r = next.getBoundingClientRect(), top = c.getBoundingClientRect().top;
+      var p = Math.min(1, Math.max(0, 1 - (r.top - top) / c.offsetHeight));
+      c.style.transform = 'scale(' + (1 - p * 0.06) + ')'; c.style.filter = 'brightness(' + (1 - p * 0.25) + ')';
+    });
+  }
+  addEventListener('scroll', stack, { passive: true }); stack();
+
+  // calculator
+  var fill = { mall: .6, office: .45, apt: .5, plot: .4 }, type = 'office';
+  var bars = document.getElementById('bars'); var b = '';
+  for (var j = 0; j < 24; j++) b += '<i style="height:4%"></i>'; bars.innerHTML = b;
+  var shown = 0;
+  function calc() {
+    var s = +document.getElementById('slots-r').value, h = +document.getElementById('hours-r').value, r = +document.getElementById('rate-r').value;
+    document.getElementById('slotsV').textContent = s; document.getElementById('hoursV').textContent = h; document.getElementById('rateV').textContent = '₹' + r;
+    document.getElementById('fillV').textContent = Math.round(fill[type] * 100) + '%';
+    var est = s * h * r * fill[type] * 30 * 0.85;
+    var from = shown, t0 = null;
+    function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 500); shown = from + (est - from) * (1 - Math.pow(1 - p, 3)); document.getElementById('est').textContent = nillu.money(shown); if (p < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+    var start = { mall: 10, office: 19, apt: 18, plot: 8 }[type];
+    Array.prototype.forEach.call(bars.children, function (bar, hr) {
+      var on = ((hr - start + 24) % 24) < h;
+      var demand = 0.35 + 0.65 * Math.max(0, Math.sin((hr - 6) / 24 * Math.PI * 2 - .4));
+      bar.style.height = (on ? 18 + demand * 82 : 6) + '%'; bar.classList.toggle('hi', on);
+    });
+  }
+  ['slots-r', 'hours-r', 'rate-r'].forEach(function (id) { document.getElementById(id).addEventListener('input', calc); });
+  document.getElementById('type').addEventListener('seg', function (e) { type = e.detail; calc(); });
+  calc();
+})();
+</script>
+</body>
+</html>

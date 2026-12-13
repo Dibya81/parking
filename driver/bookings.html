@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/driver-180.png">
+<title>Nillu — Driver app · Bookings</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/phone.css">
+<style>
+.bk{display:flex;gap:14px;padding:16px 0;align-items:center;animation:fadeUp .5s var(--ease) both}
+.dt{width:54px;height:58px;border-radius:14px;background:var(--paper-2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
+.dt b{font-size:22px;letter-spacing:-.04em}.dt span{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--mute)}
+.live{background:var(--ink);color:var(--paper);border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center;text-decoration:none;position:relative;overflow:hidden}
+.live::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--signal);width:100%;transform-origin:left;animation:drawX 3s linear infinite}
+.tabsel{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:22px 0 4px}
+.tabsel button{border:0;background:none;padding:10px 0;font-weight:600;color:var(--mute);position:relative;min-height:44px}
+.tabsel button[aria-pressed=true]{color:var(--ink)}
+.tabsel button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);animation:drawX .35s var(--ease) both}
+</style>
+</head>
+<body class="phone-app" data-app="driver" data-screen="bookings">
+<div class="stagewrap">
+<aside class="presenter" id="presenter"></aside>
+<div class="device"><div class="screen">
+  <div class="scroll"><div class="pad">
+    <h1 class="title" style="font-size:36px">Bookings</h1>
+    <a class="live press" href="pass.html" style="margin-top:18px"><span class="dot live" style="background:var(--signal)"></span><span style="flex:1"><b>Active now</b><br><span style="color:#C9C6BE;font-size:14px" id="actName">Rest House Rd multi-level · B-14</span></span><span class="mono" style="color:var(--signal)">Open →</span></a>
+    <div class="tabsel" data-seg id="tsel"><button data-val="up" aria-pressed="true">Upcoming</button><button data-val="past" aria-pressed="false">Past</button></div>
+    <div class="list" id="list"></div>
+    <div class="card2" style="margin-top:18px"><div class="between"><span><b>This month</b><br><span class="sub">6 bookings · 0 laps circled</span></span><b class="mono" style="font-size:20px">₹486</b></div></div>
+  </div></div>
+  <nav class="tabs" id="tabs" aria-label="App"></nav>
+</div></div>
+<aside class="notes" id="notes"></aside>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="driver.js"></script>
+<script>(function(){
+var up=[["Sat","14","Museum Rd office basement","11:00 am – 1:00 pm","₹80","car"],["Mon","16","Indiranagar Metro lot","Monthly pass","Pass","bike"]];
+var past=nillu.store.get('bookings',[]).map(function(x){var d=new Date(x.at);return [d.toLocaleDateString('en-IN',{weekday:'short'}),String(d.getDate()),x.name,x.hours+'h · '+x.plate,nillu.money(x.total),'car'];});
+past=past.concat([["Thu","11","Freedom Park MLCP","2h · KA 05 MX 2291","₹68","car"],["Tue","9","Koramangala 5th Block","3h · KA 05 KE 3390","₹53","bike"],["Sun","7","Magrath Rd mall","4h · KA 05 MX 2291","₹208","car"]]);
+function r(rows,isPast){document.getElementById('list').innerHTML=rows.map(function(x,i){return '<div class="bk" style="animation-delay:'+(i*0.06)+'s"><span class="dt"><span>'+x[0]+'</span><b>'+x[1]+'</b></span><span style="flex:1;min-width:0"><b style="font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+x[2]+'</b><span class="sub">'+x[3]+'</span></span><span style="text-align:right"><b class="mono">'+x[4]+'</b><br>'+(isPast?'<button class="chip" style="background:none;cursor:pointer" onclick="nToast(\'Receipt sent to WhatsApp\')">Receipt</button>':'<span class="chip">'+x[5]+'</span>')+'</span></div>';}).join('');}
+r(up,false);document.getElementById('tsel').addEventListener('seg',function(e){r(e.detail==='up'?up:past,e.detail!=='up');});
+var a=nillu.store.get('active',null);if(a){var l=drv.lot(a.lot);document.getElementById('actName').textContent=l.name+' · B-14';}
+})();</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nillu Partner — Bookings</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/console.css">
+<style>.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{font-family:var(--mono);font-size:11px;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.s-in{background:var(--good-soft);color:var(--good)}.s-up{background:var(--signal-soft);color:var(--signal-ink)}.s-out{background:var(--paper-2);color:var(--mute)}.s-ov{background:var(--bad-soft);color:var(--bad)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);border-left:1px solid var(--line);z-index:60;transform:translateX(100%);transition:transform .5s var(--ease);padding:28px;overflow:auto}
+.drawer.on{transform:none}
+.tl2 div{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}</style>
+</head>
+<body class="console" data-app="partner" data-screen="bookings">
+<div class="shell">
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="bar">
+    <h1>Bookings</h1>
+    <label class="sector"><span class="mono up mute" style="font-size:11px">Mode</span><select id="sector" aria-label="Sector mode"><option value="mall">Mall</option><option value="office">Office</option><option value="apartment">Apartment</option><option value="city">City lot</option></select></label>
+    <span class="sp"></span>
+    
+    <span class="cmdk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search plates, bookings<span class="mono" style="margin-left:auto">⌘K</span></span>
+  </header>
+  <main class="content">
+    <section class="grid g4">
+      <div class="panel kpi"><div class="l">Upcoming</div><div class="v" data-count="38">38</div></div>
+      <div class="panel kpi" style="animation-delay:.05s"><div class="l">Parked now</div><div class="v" data-count="146">146</div></div>
+      <div class="panel kpi" style="animation-delay:.1s"><div class="l">Overstays</div><div class="v" data-count="4">4</div><div class="d neg">auto-billed</div></div>
+      <div class="panel kpi" style="animation-delay:.15s"><div class="l">No-shows today</div><div class="v" data-count="3">3</div><div class="d">slots released after 15 min</div></div>
+    </section>
+    <section class="panel" style="animation-delay:.15s">
+      <div class="hd"><div class="seg3" data-seg id="f"><button data-val="all" aria-pressed="true">All</button><button data-val="up" aria-pressed="false">Upcoming</button><button data-val="in" aria-pressed="false">Parked</button><button data-val="ov" aria-pressed="false">Overstay</button><button data-val="out" aria-pressed="false">Completed</button></div><button class="btn ghost sm" onclick="nToast('CSV exported')">Export CSV</button></div>
+      <div class="tbl"><table><thead><tr><th>Booking</th><th>Plate</th><th>Driver</th><th>Vehicle</th><th>Window</th><th>Slot</th><th>Paid</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+  <aside class="drawer" id="drawer" aria-label="Booking detail"></aside>
+  </main>
+</div>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="partner.js"></script>
+<script>(function(){var P=NILLU_DATA.plates,N=NILLU_DATA.people,S=[['in','Parked'],['up','Upcoming'],['out','Completed'],['ov','Overstay']];var rows=[];
+for(var i=0;i<16;i++){var s=S[i%7===3?3:i%3===0?1:i%4===0?2:0];rows.push({id:'NL-'+(48210+i*7),plate:P[i%P.length],who:N[i%N.length],veh:i%3===1?'Bike':'Car',win:(4+i%5)+':00–'+(6+i%5)+':00 pm',slot:(i%2?'B1':'B2')+'-'+(10+i),paid:i%3===1?30:60+(i%4)*30,st:s});}
+var cur='all',tb=document.getElementById('rows');
+function r(){tb.innerHTML=rows.filter(function(x){return cur==='all'||x.st[0]===cur;}).map(function(x,i){return '<tr class="new" style="animation-delay:'+(i*0.03)+'s;cursor:pointer" data-id="'+x.id+'"><td class="mono">'+x.id+'</td><td><span class="plate">'+x.plate+'</span></td><td>'+x.who+'</td><td>'+x.veh+'</td><td class="mono">'+x.win+'</td><td class="mono">'+x.slot+'</td><td class="mono">'+nillu.money(x.paid)+'</td><td><span class="status s-'+x.st[0]+'">'+x.st[1]+'</span></td></tr>';}).join('');}
+r();document.getElementById('f').addEventListener('seg',function(e){cur=e.detail;r();});
+var dr=document.getElementById('drawer');tb.addEventListener('click',function(e){var tr=e.target.closest('tr');if(!tr)return;var x=rows.filter(function(y){return y.id===tr.getAttribute('data-id');})[0];
+dr.innerHTML='<div class="between"><span class="mono up mute">'+x.id+'</span><button class="iconbtn" style="width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none" aria-label="Close" onclick="this.closest(\'.drawer\').classList.remove(\'on\')">✕</button></div><h2 style="font-size:28px;letter-spacing:-.04em;margin:12px 0 4px">'+x.who+'</h2><span class="plate">'+x.plate+'</span><div class="tl2" style="margin-top:22px"><div><span class="mono mute">5:41 pm</span>Booked on Nillu · UPI '+nillu.money(x.paid)+'</div><div><span class="mono mute">5:58 pm</span>Gate 1 · plate read in 0.4 s</div><div><span class="mono mute">6:00 pm</span>Parked at '+x.slot+'</div></div><div style="display:flex;gap:8px;margin-top:24px;flex-wrap:wrap"><button class="btn sm" onclick="nToast(\'Driver notified\')">Message driver</button><button class="btn ghost sm" onclick="nToast(\'Refund request sent to Nillu ops\')">Request refund</button></div>';dr.classList.add('on');});})();</script>
+</body>
+</html>

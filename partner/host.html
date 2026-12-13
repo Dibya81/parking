@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="host.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/host-180.png">
+<title>Nillu Host — app for private owners</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/phone.css">
+<style>
+.view{display:none;animation:fadeUp .5s var(--ease) both}.view.on{display:block}
+.earn{background:var(--ink);color:var(--paper);border-radius:26px;padding:22px;position:relative;overflow:hidden}
+.earn .v{font-size:48px;letter-spacing:-.06em;font-weight:600;line-height:1;margin:8px 0}
+.wk{display:flex;align-items:flex-end;gap:8px;height:90px;margin-top:16px}
+.wk i{flex:1;background:var(--night-3);border-radius:6px 6px 2px 2px;transform-origin:bottom;animation:growY .9s var(--ease) both}
+.wk i.t{background:var(--signal)}
+.wd{display:flex;gap:8px;font-family:var(--mono);font-size:10.5px;color:var(--mute-2);margin-top:6px}.wd span{flex:1;text-align:center}
+.bk{display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.cal button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;transition:all .25s var(--ease)}
+.cal button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hrs{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.wiz .st{display:flex;gap:6px;margin:16px 0 18px}.wiz .st i{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.wiz .st i.on::after{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:left;animation:drawX .5s var(--ease) both}
+.photo{height:150px;border-radius:18px;border:2px dashed var(--line-2);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px;flex-direction:column;gap:6px}
+.inp2{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.inp2 input{border:1px solid var(--line-2);border-radius:14px;padding:13px;font-size:16px;color:var(--ink);background:#fff}
+.tabs4{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:8px 6px 22px;background:var(--paper)}
+.tabs4 button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--mute);min-height:44px;justify-content:center}
+.tabs4 button[aria-pressed=true]{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body class="phone-app" data-app="partner">
+<div class="stagewrap">
+<aside class="presenter">
+  <span class="kick mono up">Nillu · Host app</span>
+  <h1>For private owners</h1>
+  <p>A simple phone app for people renting out a driveway, garage or plot. No dashboard needed.</p>
+  <ol><li><a href="#" data-go="today" class="cur">Today &amp; earnings</a></li><li><a href="#" data-go="space">Availability</a></li><li><a href="#" data-go="new">List a new space</a></li><li><a href="index.html">Back to the partner console</a></li></ol>
+</aside>
+<div class="device"><div class="screen">
+  <div class="scroll"><div class="pad">
+    <section class="view on" id="v-today">
+      <div class="between"><span class="sub">Hi Prakash · Indiranagar</span><span class="chip good"><span class="dot live"></span>Listed</span></div>
+      <h1 class="title" style="font-size:34px;margin:8px 0 18px">Your driveway<br>is earning.</h1>
+      <div class="earn"><span class="mono up" style="color:var(--mute-2)">December so far</span><div class="v" data-count="4280" data-prefix="₹">₹4,280</div><span style="color:#C9C6BE;font-size:14px">18 bookings · next payout tomorrow</span>
+        <div class="wk"><i style="height:40%"></i><i style="height:62%;animation-delay:.05s"></i><i style="height:35%;animation-delay:.1s"></i><i style="height:80%;animation-delay:.15s"></i><i style="height:55%;animation-delay:.2s"></i><i class="t" style="height:92%;animation-delay:.25s"></i><i style="height:20%;animation-delay:.3s"></i></div>
+        <div class="wd"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      </div>
+      <b style="display:block;margin:24px 0 4px">Today</b>
+      <div class="bk"><span class="plate">KA 03 NC 4402</span><span style="flex:1;font-size:14px">10 am – 6 pm<br><span class="sub">Metro commuter</span></span><b class="mono">₹160</b></div>
+      <div class="bk"><span class="plate">KA 41 P 6620</span><span style="flex:1;font-size:14px">7 pm – 11 pm<br><span class="sub">Restaurant visitor</span></span><b class="mono">₹120</b></div>
+      <button class="btn ghost block" style="margin-top:14px" onclick="nToast('Driver will see “Owner unavailable today”')">Block today</button>
+    </section>
+    <section class="view" id="v-space">
+      <h1 class="title" style="font-size:34px;margin:0 0 6px">Availability</h1>
+      <p class="sub" style="margin:0 0 6px">Tap the days your space is free.</p>
+      <div class="cal" data-seg id="days"><button data-val="m" aria-pressed="true">M</button><button data-val="t" aria-pressed="true">T</button><button data-val="w" aria-pressed="true">W</button><button data-val="th" aria-pressed="true">T</button><button data-val="f" aria-pressed="true">F</button><button data-val="s" aria-pressed="false">S</button><button data-val="su" aria-pressed="false">S</button></div>
+      <div class="hrs" style="margin-top:16px"><span>From</span><b class="mono">9:00 am</b></div>
+      <div class="hrs"><span>Until</span><b class="mono">7:00 pm</b></div>
+      <div class="hrs"><span>Price per hour</span><b class="mono">₹20</b></div>
+      <div class="hrs"><span>Monthly pass</span><b class="mono">₹2,000</b></div>
+      <button class="btn sig block" style="margin-top:16px" onclick="nToast('Availability saved')">Save</button>
+    </section>
+    <section class="view wiz" id="v-new">
+      <h1 class="title" style="font-size:34px;margin:0">List a space</h1>
+      <div class="st"><i class="on"></i><i id="s2"></i><i id="s3"></i></div>
+      <div id="w1"><div class="photo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>Add 2 photos of the space</div>
+        <label class="inp2" style="margin-top:14px">Address<input value="12th Main, HAL 2nd Stage"></label>
+        <label class="inp2">Fits<input value="1 car, or 2 bikes"></label></div>
+      <div id="w2" hidden><label class="inp2">Your name (as on Aadhaar)<input value="Prakash Hegde"></label><label class="inp2">UPI for payouts<input value="prakash@okbank"></label><p class="sub">We verify ownership or permission to rent before your listing goes live.</p></div>
+      <div id="w3" hidden style="text-align:center;padding:20px 0"><svg width="84" height="84" viewBox="0 0 64 64" fill="none" stroke="#0E0E0C" stroke-width="3" style="margin:0 auto"><circle cx="32" cy="32" r="29" stroke-dasharray="190" stroke-dashoffset="190" style="animation:dash .7s var(--ease) forwards"/><path d="M19 33l9 9 17-19" stroke-dasharray="50" stroke-dashoffset="50" style="animation:dash .45s .55s var(--ease) forwards"/></svg><h2 style="letter-spacing:-.04em">Submitted</h2><p class="sub">A Nillu field agent will visit within 48 hours.</p></div>
+      <button class="btn block" id="next" style="margin-top:12px">Continue</button>
+    </section>
+  </div></div>
+  <nav class="tabs4" data-seg id="t4"><button data-val="today" aria-pressed="true">Today</button><button data-val="space" aria-pressed="false">Availability</button><button data-val="new" aria-pressed="false">+ New space</button></nav>
+</div></div>
+<aside class="notes"><b>Why it matters</b><p>GBA plans incentives for private plot owners to provide parking. They need demand and a way to get paid, without learning software.</p><b>Tip</b><p>Try the “+ New space” flow.</p></aside>
+</div>
+<script src="../assets/js/app.js"></script>
+<script>
+(function () {
+  function go(v) {
+    document.querySelectorAll('.view').forEach(function (x) { x.classList.toggle('on', x.id === 'v-' + v); });
+    document.querySelectorAll('#t4 button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-val') === v ? 'true' : 'false'); });
+    document.querySelectorAll('.presenter a[data-go]').forEach(function (a) { a.classList.toggle('cur', a.getAttribute('data-go') === v); });
+    if (v === 'today') nillu.refreshCounters();
+  }
+  document.getElementById('t4').addEventListener('seg', function (e) { go(e.detail); });
+  document.querySelectorAll('.presenter a[data-go]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); go(a.getAttribute('data-go')); }); });
+  // days are multi-select
+  var days = document.getElementById('days');
+  days.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; e.stopPropagation(); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }, true);
+  var step = 1, nx = document.getElementById('next');
+  nx.addEventListener('click', function () {
+    step++;
+    if (step > 3) { step = 1; document.getElementById('s2').className = ''; document.getElementById('s3').className = ''; }
+    else document.getElementById('s' + step).className = 'on';
+    [1, 2, 3].forEach(function (k) { document.getElementById('w' + k).hidden = k !== step; });
+    nx.textContent = step === 2 ? 'Submit for verification' : step === 3 ? 'List another space' : 'Continue';
+  });
+})();
+</script>
+</body>
+</html>

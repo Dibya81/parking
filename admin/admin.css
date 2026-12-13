@@ -1,0 +1,10 @@
+/* Admin console: light "operations" variant of the console layout.
+   Same paper/ink system as the partner console; yellow marks the active area. */
+body.admin{background:var(--paper)}
+body.admin .side{background:var(--card)}
+body.admin .side nav a.cur{background:var(--signal);color:var(--ink);font-weight:600}
+body.admin .side .brand span{background:var(--ink);color:var(--signal);border-color:var(--ink)}
+body.admin .cmdk{cursor:pointer}
+body.admin .modal .box{background:var(--card)}
+.glow{border-top:3px solid var(--signal)}
+.panel.map{overflow:hidden}

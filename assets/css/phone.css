@@ -1,0 +1,79 @@
+/* Phone-app shell used by the driver, attendant and host apps.
+   Desktop: a phone frame with a presenter panel. Phone: full screen. */
+body.phone-app{min-height:100vh;background:var(--paper-2)}
+.stagewrap{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:56px;padding:40px 40px 80px}
+.presenter{justify-self:end;max-width:340px}
+.presenter .kick{color:var(--mute);margin-bottom:18px;display:block}
+.presenter h1{margin:0 0 14px;font-size:44px;letter-spacing:-.05em;line-height:.95;font-weight:600}
+.presenter p{margin:0 0 24px;color:var(--ink-2);font-size:16px}
+.presenter ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.presenter li a{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-size:15px;color:var(--mute);transition:color .2s,padding .3s var(--ease)}
+.presenter li a::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:11.5px}
+.presenter li a:hover{color:var(--ink);padding-left:6px}
+.presenter li a.cur{color:var(--ink);font-weight:600}
+.notes{justify-self:start;max-width:300px;color:var(--mute);font-size:14px}
+.notes b{display:block;color:var(--ink);font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
+.device{width:390px;height:844px;border-radius:56px;background:#0E0E0C;padding:12px;box-shadow:0 40px 80px -30px rgba(14,14,12,.45),0 0 0 1px #2C2C28 inset;position:relative}
+.device::before{content:"";position:absolute;top:22px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#0E0E0C;z-index:30}
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.pad{padding:64px 20px 24px}
+/* tab bar */
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:rgba(243,241,236,.94);backdrop-filter:blur(10px);padding:8px 6px 22px}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;text-decoration:none;color:var(--mute);min-height:44px;justify-content:center;position:relative}
+.tabs a svg{width:22px;height:22px}
+.tabs a.cur{color:var(--ink);font-weight:600}
+.tabs a.cur::before{content:"";position:absolute;top:-9px;width:22px;height:3px;border-radius:2px;background:var(--ink);animation:drawX .4s var(--ease) both}
+
+/* app UI atoms */
+.topbar{display:flex;align-items:center;gap:12px;padding:58px 20px 12px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.title{font-size:30px;letter-spacing:-.045em;font-weight:600;line-height:1;margin:0}
+.sub{color:var(--mute);font-size:14px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.list>*+*{border-top:1px solid var(--line)}
+.seg2{display:flex;background:var(--paper-2);border-radius:999px;padding:4px;gap:4px}
+.seg2 button{flex:1;border:0;background:transparent;min-height:40px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mute);transition:background .25s,color .25s}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.plate{font-family:var(--mono);font-size:13px;border:1.5px solid var(--ink);border-radius:6px;padding:3px 8px;background:#fff;white-space:nowrap}
+.cta{padding:12px 20px 30px;background:linear-gradient(transparent,var(--paper) 30%)}
+.press{transition:transform .15s var(--ease)}.press:active{transform:scale(.97)}
+.skel{background:linear-gradient(90deg,var(--paper-2) 25%,#F7F5F0 50%,var(--paper-2) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:8px}
+
+/* ---------- Phone (and small tablets): the app fills the screen ---------- */
+@media (max-width:899px){
+  .stagewrap{display:block;padding:0}
+  .presenter,.notes{display:none}
+  .device{width:100%;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:none}
+  .device::before{display:none}
+  .screen{border-radius:0}
+  .pad{padding-top:max(24px,env(safe-area-inset-top))}
+  .topbar{padding-top:max(18px,env(safe-area-inset-top))}
+  .tabs{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+/* ---------- Laptop / desktop: a real web app with a sidebar ---------- */
+@media (min-width:900px){
+  body.phone-app{background:var(--paper)}
+  .stagewrap{display:block;padding:0;min-height:100vh}
+  .presenter,.notes{display:none}
+  .device{width:100%;height:100vh;border-radius:0;padding:0;box-shadow:none;background:none}
+  .device::before{display:none}
+  .screen{border-radius:0;display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .screen>*{grid-column:2;grid-row:1;min-height:0}
+  .screen>.tabs{grid-column:1;grid-row:1;display:flex !important;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--line);background:var(--card);backdrop-filter:none}
+  .screen>.tabs::before{content:"nillu.";font-weight:700;font-size:23px;letter-spacing:-.045em;padding:0 10px 22px}
+  .tabs a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:10px 12px;border-radius:12px;min-height:44px;flex:none}
+  .tabs a:hover{background:var(--paper)}
+  .tabs a.cur{background:var(--ink);color:var(--paper)}
+  .tabs a.cur::before{display:none}
+  .scroll{height:100%}
+  .pad{max-width:920px;margin:0 auto;padding:44px 40px 60px}
+  .topbar{padding:28px 40px 12px;max-width:920px;margin:0 auto;width:100%}
+  /* screens without a sidebar (lot, checkout, live pass): centred column */
+  .screen:not(:has(>.tabs)):not(:has(>.bot)){display:flex;flex-direction:column;align-items:center}
+  .screen:not(:has(>.tabs)):not(:has(>.bot))>*:not([class*=overlay]):not(.overlay):not(.splash){width:100%;max-width:760px}
+}

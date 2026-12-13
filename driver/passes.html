@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/driver-180.png">
+<title>Nillu — Driver app · Passes</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/phone.css">
+<style>
+.plan{border-radius:24px;padding:20px;margin-top:12px;position:relative;overflow:hidden;animation:fadeUp .6s var(--ease) both;border:1px solid var(--line);background:var(--card)}
+.plan.feat{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.plan.feat .sub{color:var(--mute-2)}
+.plan h3{margin:6px 0 4px;font-size:24px;letter-spacing:-.035em}
+.pr{font-size:34px;font-weight:600;letter-spacing:-.05em}
+.plan ul{margin:12px 0 16px;padding:0;list-style:none;font-size:14px}
+.plan li{padding:6px 0;border-top:1px solid rgba(127,127,127,.25)}
+.track{position:absolute;right:16px;top:18px;width:86px;height:40px}
+.track i{position:absolute;top:18px;width:8px;height:8px;border-radius:50%;background:var(--signal);animation:ride 2.4s linear infinite}
+@keyframes ride{from{left:0}to{left:78px}}
+.track::before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;background:#9B7BD4}
+</style>
+</head>
+<body class="phone-app" data-app="driver" data-screen="passes">
+<div class="stagewrap">
+<aside class="presenter" id="presenter"></aside>
+<div class="device"><div class="screen">
+  <div class="scroll"><div class="pad">
+    <h1 class="title" style="font-size:36px">Monthly passes</h1>
+    <p class="sub" style="margin:8px 0 6px">Same spot, every day. Billed on UPI Autopay, cancel any time.</p>
+    <div class="seg2" data-seg id="pv" style="margin:16px 0 4px"><button data-val="car" aria-pressed="true">Car</button><button data-val="bike" aria-pressed="false">Bike</button></div>
+    <div id="plans"></div>
+    <p class="sub" style="margin-top:16px">Prices shown are sample rates for the demo.</p>
+  </div></div>
+  <nav class="tabs" id="tabs" aria-label="App"></nav>
+</div></div>
+<aside class="notes" id="notes"></aside>
+</div>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="driver.js"></script>
+<script>(function(){
+var P=[["Park-and-ride","Indiranagar Metro lot",999,399,true,["Mon–Sat, 7 am – 11 pm","Reserved bay near the station","Pause on holidays"]],["Office","Museum Rd office basement",2499,899,false,["Weekdays, 8 am – 8 pm","Corporate billing available","Guest passes for visitors"]],["Resident","Richmond Town apartments",1799,699,false,["24 × 7, RWA-approved spare slot","Nearby alternative to a street permit","Visitor slots on request"]]];
+var v='car';
+function r(){document.getElementById('plans').innerHTML=P.map(function(p,i){return '<div class="plan'+(p[4]?' feat':'')+'" style="animation-delay:'+(i*0.08)+'s">'+(p[4]?'<div class="track" aria-hidden="true"><i></i><i style="animation-delay:-1.2s"></i></div>':'')+'<span class="mono up '+(p[4]?'':'mute')+'" style="'+(p[4]?'color:var(--signal)':'')+'">'+p[0]+'</span><h3>'+p[1]+'</h3><div class="pr">'+nillu.money(v==='car'?p[2]:p[3])+'<span class="sub" style="font-size:14px;font-weight:400"> / month</span></div><ul>'+p[5].map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><button class="btn '+(p[4]?'sig':'')+' block press" onclick="nToast(\'UPI Autopay mandate sent\')">Start pass</button></div>';}).join('');}
+r();document.getElementById('pv').addEventListener('seg',function(e){v=e.detail;r();});
+})();</script>
+</body>
+</html>
