@@ -16,7 +16,10 @@ import {
 } from '../../repositories/lots';
 import type { LotStatus } from '../../../../shared/types';
 
-function requirePartnerMembership(request: { auth?: { token: Record<string, unknown> } | null }, partnerId: string): void {
+function requirePartnerMembership(
+  request: { auth?: { token: Record<string, unknown> } | null },
+  partnerId: string,
+): void {
   const token = request.auth?.token;
   const pids = (token?.pids as string[] | undefined) ?? [];
   if (token?.role !== 'partner' || !pids.includes(partnerId)) {
@@ -41,6 +44,8 @@ export const createLot = defineCallable(partnerSchemas.createLotSchema, async (d
     bookableShareBps: data.bookableShareBps ?? policyDefaults.defaultBookableShareBps,
     hours: data.hours,
     gateMode: data.gateMode,
+    covered: data.covered ?? false,
+    ev: data.ev ?? false,
   });
   return { lotId, status: 'draft' as const };
 });
@@ -66,7 +71,10 @@ export const submitLotForReview = defineCallable(
 
     const from = lotSnap.data()?.status as LotStatus;
     if (!canTransitionLot(from, 'pending_review')) {
-      throw new NilluError(ERROR_CODES.INVALID_STATE_TRANSITION, `Cannot submit a ${from} lot for review`);
+      throw new NilluError(
+        ERROR_CODES.INVALID_STATE_TRANSITION,
+        `Cannot submit a ${from} lot for review`,
+      );
     }
     await setLotStatus(data.lotId, 'pending_review');
     return { status: 'pending_review' as const };

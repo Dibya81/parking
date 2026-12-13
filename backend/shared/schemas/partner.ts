@@ -51,6 +51,8 @@ export const createLotSchema = z
     bookableShareBps: z.number().int().min(0).max(10_000).optional(),
     hours: hoursSchema,
     gateMode: gateModeSchema,
+    covered: z.boolean().optional(),
+    ev: z.boolean().optional(),
   })
   .strict();
 

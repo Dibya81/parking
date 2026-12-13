@@ -58,5 +58,45 @@
     "commissionBps": 1500,
     "status": "active",
     "razorpayAccountId": null
+  },
+  {
+    "id": "partner-demo-resthouse",
+    "legalName": "Rest House Road Parking Pvt Ltd",
+    "sector": "mlcp",
+    "kycStatus": "verified",
+    "gstin": "29AAACR1122J1Z4",
+    "commissionBps": 1500,
+    "status": "active",
+    "razorpayAccountId": null
+  },
+  {
+    "id": "partner-demo-museumrd",
+    "legalName": "Museum Road Business Centre",
+    "sector": "office",
+    "kycStatus": "verified",
+    "gstin": "29AAACM3344K1Z6",
+    "commissionBps": 1500,
+    "status": "active",
+    "razorpayAccountId": null
+  },
+  {
+    "id": "partner-demo-churchst",
+    "legalName": "Church Street Parking Co-op",
+    "sector": "plot",
+    "kycStatus": "verified",
+    "gstin": null,
+    "commissionBps": 1500,
+    "status": "active",
+    "razorpayAccountId": null
+  },
+  {
+    "id": "partner-demo-richmond",
+    "legalName": "Richmond Town Residents Welfare Assoc.",
+    "sector": "apartment",
+    "kycStatus": "verified",
+    "gstin": null,
+    "commissionBps": 1500,
+    "status": "active",
+    "razorpayAccountId": null
   }
 ]

@@ -1,0 +1,72 @@
+[
+  {
+    "lotId": "lot-demo-mall",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 5000, "perHourPaise": 5000, "dailyCapPaise": 30000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 2500, "perHourPaise": 2500, "dailyCapPaise": 15000 } }
+    ]
+  },
+  {
+    "lotId": "lot-demo-mlcp",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 3000, "perHourPaise": 3000, "dailyCapPaise": 18000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 1500, "perHourPaise": 1500, "dailyCapPaise": 9000 } }
+    ]
+  },
+  {
+    "lotId": "lot-demo-metro",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 2000, "perHourPaise": 2000, "dailyCapPaise": 12000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 1000, "perHourPaise": 1000, "dailyCapPaise": 6000 } }
+    ]
+  },
+  {
+    "lotId": "lot-demo-office",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 4000, "perHourPaise": 4000, "dailyCapPaise": 24000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 2000, "perHourPaise": 2000, "dailyCapPaise": 12000 } }
+    ]
+  },
+  {
+    "lotId": "lot-demo-apartment",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 2500, "perHourPaise": 2500, "dailyCapPaise": 15000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 1000, "perHourPaise": 1000, "dailyCapPaise": 6000 } }
+    ]
+  },
+  {
+    "lotId": "lot-demo-plot",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 2000, "perHourPaise": 2000, "dailyCapPaise": 12000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 1000, "perHourPaise": 1000, "dailyCapPaise": 6000 } }
+    ]
+  },
+  {
+    "lotId": "lot-demo-resthouse",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 3000, "perHourPaise": 3000, "dailyCapPaise": 18000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 1500, "perHourPaise": 1500, "dailyCapPaise": 9000 } }
+    ]
+  },
+  {
+    "lotId": "lot-demo-museumrd",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 4000, "perHourPaise": 4000, "dailyCapPaise": 24000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 2000, "perHourPaise": 2000, "dailyCapPaise": 12000 } }
+    ]
+  },
+  {
+    "lotId": "lot-demo-churchst",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 4000, "perHourPaise": 4000, "dailyCapPaise": 24000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 2000, "perHourPaise": 2000, "dailyCapPaise": 12000 } }
+    ]
+  },
+  {
+    "lotId": "lot-demo-richmond",
+    "rules": [
+      { "vehicleType": "car", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 2500, "perHourPaise": 2500, "dailyCapPaise": 15000 } },
+      { "vehicleType": "bike", "slab": { "firstBlockMinutes": 60, "firstBlockPaise": 1000, "perHourPaise": 1000, "dailyCapPaise": 6000 } }
+    ]
+  }
+]

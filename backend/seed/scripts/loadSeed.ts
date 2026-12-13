@@ -10,6 +10,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import zones from '../data/zones.json';
 import partners from '../data/partners.json';
 import lots from '../data/lots.json';
+import pricing from '../data/pricing.json';
 
 function assertEmulator(): void {
   if (!process.env.FIRESTORE_EMULATOR_HOST) {
@@ -39,11 +40,18 @@ async function main(): Promise<void> {
     const { id, ...rest } = lot as { id: string } & Record<string, unknown>;
     batch.set(db.collection('lots').doc(id), rest);
   }
+  let ruleCount = 0;
+  for (const entry of pricing as { lotId: string; rules: Record<string, unknown>[] }[]) {
+    for (const rule of entry.rules) {
+      batch.set(db.collection('lots').doc(entry.lotId).collection('pricing').doc(), rule);
+      ruleCount++;
+    }
+  }
   await batch.commit();
 
   // eslint-disable-next-line no-console
   console.log(
-    `Seeded ${zones.length} zones, ${partners.length} partners and ${lots.length} lots into ${projectId}.`,
+    `Seeded ${zones.length} zones, ${partners.length} partners, ${lots.length} lots and ${ruleCount} pricing rules into ${projectId}.`,
   );
 }
 

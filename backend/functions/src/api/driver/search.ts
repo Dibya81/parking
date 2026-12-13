@@ -11,6 +11,7 @@ import { computeParkingChargePaise, type RateSlab } from '../../domain/pricing/c
 import { selectApplicableSlab, type PricingRule } from '../../domain/pricing/selectSlab';
 import { signQuote, type QuotePayload } from '../../domain/quotes/sign';
 import { getLotDoc, getLotPricing, queryLiveLotsInGeohashRanges } from '../../repositories/lots';
+import { getAvailabilityNow } from '../../repositories/inventory';
 import { enforceRateLimit } from '../../core/security/rateLimit';
 
 export function toPricingRules(docs: FirebaseFirestore.QueryDocumentSnapshot[]): PricingRule[] {
@@ -36,11 +37,14 @@ export const searchLots = defineCallable(
         const lot = doc.data() as {
           geo: { lat: number; lng: number };
           sector: string;
-          capacity: Record<string, number>;
+          capacity: { car: number; bike: number };
+          bookableShareBps?: number;
           name: string;
           address: string;
           rating: number | null;
           gateMode: string;
+          covered?: boolean;
+          ev?: boolean;
         };
         return { id: doc.id, lot, distanceM: distanceMeters(center, lot.geo) };
       })
@@ -48,10 +52,21 @@ export const searchLots = defineCallable(
       .filter((r) => r.distanceM <= data.radiusM)
       .filter((r) => !data.sector || r.lot.sector === data.sector)
       .filter((r) => (r.lot.capacity[data.vehicleType] ?? 0) > 0)
-      .sort((a, b) => a.distanceM - b.distanceM);
+      .sort((a, b) => a.distanceM - b.distanceM)
+      .slice(0, 30);
+
+    const availabilities = await Promise.all(
+      results.map((r) =>
+        getAvailabilityNow(
+          r.id,
+          r.lot.capacity,
+          r.lot.bookableShareBps ?? policyDefaults.defaultBookableShareBps,
+        ),
+      ),
+    );
 
     return {
-      lots: results.map((r) => ({
+      lots: results.map((r, i) => ({
         lotId: r.id,
         name: r.lot.name,
         address: r.lot.address,
@@ -60,6 +75,9 @@ export const searchLots = defineCallable(
         distanceM: Math.round(r.distanceM),
         rating: r.lot.rating,
         gateMode: r.lot.gateMode,
+        covered: r.lot.covered ?? false,
+        ev: r.lot.ev ?? false,
+        available: availabilities[i]!,
       })),
     };
   },
@@ -71,12 +89,24 @@ export const getLot = defineCallable(
   async (data) => {
     const snap = await getLotDoc(data.lotId);
     if (!snap.exists || snap.data()?.status !== 'live') throw notFound('Lot');
-    const pricingSnap = await getLotPricing(data.lotId);
+    const lot = snap.data() as {
+      capacity: { car: number; bike: number };
+      bookableShareBps?: number;
+    };
+    const [pricingSnap, available] = await Promise.all([
+      getLotPricing(data.lotId),
+      getAvailabilityNow(
+        data.lotId,
+        lot.capacity,
+        lot.bookableShareBps ?? policyDefaults.defaultBookableShareBps,
+      ),
+    ]);
 
     return {
       lotId: snap.id,
       ...(snap.data() as Record<string, unknown>),
       pricing: toPricingRules(pricingSnap.docs),
+      available,
     };
   },
   { requireAuth: false },

@@ -1,4 +1,9 @@
-import { FieldValue, getFirestore, type DocumentSnapshot, type QueryDocumentSnapshot } from 'firebase-admin/firestore';
+import {
+  FieldValue,
+  getFirestore,
+  type DocumentSnapshot,
+  type QueryDocumentSnapshot,
+} from 'firebase-admin/firestore';
 import type { GateMode, LotStatus, Sector, VehicleType } from '../../../shared/types';
 import type { RateSlab } from '../domain/pricing/computePrice';
 
@@ -19,6 +24,8 @@ export interface CreateLotInput {
   bookableShareBps: number;
   hours: { open: string; close: string };
   gateMode: GateMode;
+  covered: boolean;
+  ev: boolean;
 }
 
 export async function createLotDoc(input: CreateLotInput): Promise<string> {
