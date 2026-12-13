@@ -9,10 +9,27 @@ initializeApp();
  * tasks.
  */
 export { onBeforeUserCreated, onBeforeUserSignedIn } from './triggers/auth';
-export { bootstrapSession, updateProfile, recordConsent, exportMyData, deleteMyAccount } from './api/auth';
-export { inviteMember, removeMember, inviteAttendant, removeAttendant } from './api/partner/invites';
+export {
+  bootstrapSession,
+  updateProfile,
+  recordConsent,
+  exportMyData,
+  deleteMyAccount,
+} from './api/auth';
+export {
+  inviteMember,
+  removeMember,
+  inviteAttendant,
+  removeAttendant,
+} from './api/partner/invites';
 export { startOnboarding, getKycUploadUrl, submitKyc } from './api/partner/onboarding';
-export { createLot, updateLot, submitLotForReview, setPricing, setClosure } from './api/partner/lots';
+export {
+  createLot,
+  updateLot,
+  submitLotForReview,
+  setPricing,
+  setClosure,
+} from './api/partner/lots';
 export { reviewPartner, reviewLot } from './api/admin/review';
 export { onLotWritten } from './triggers/firestore/onLotWritten';
 export { searchLots, getLot, getQuote } from './api/driver/search';

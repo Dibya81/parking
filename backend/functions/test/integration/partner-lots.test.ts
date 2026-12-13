@@ -74,7 +74,10 @@ describe('partner onboarding -> lot lifecycle', () => {
 
     const adminUid = `admin-${Date.now()}`;
     await reviewPartner.run(
-      callableRequest({ partnerId, decision: 'approve' }, adminUid, { role: 'admin', scopes: ['ops'] }),
+      callableRequest({ partnerId, decision: 'approve' }, adminUid, {
+        role: 'admin',
+        scopes: ['ops'],
+      }),
     );
     const { status: lotStatus } = await reviewLot.run(
       callableRequest({ lotId, decision: 'approve' }, adminUid, { role: 'admin', scopes: ['ops'] }),
@@ -91,13 +94,20 @@ describe('partner onboarding -> lot lifecycle', () => {
     await getAuth().createUser({ uid: ownerUid, phoneNumber: '+919876500011' });
     const { partnerId } = await startOnboarding.run(
       callableRequest(
-        { legalName: 'Second Test Partner', sector: 'office', contact: { name: 'Owner', phone: '+919876500001' } },
+        {
+          legalName: 'Second Test Partner',
+          sector: 'office',
+          contact: { name: 'Owner', phone: '+919876500001' },
+        },
         ownerUid,
       ),
     );
     await expect(
       reviewPartner.run(
-        callableRequest({ partnerId, decision: 'approve' }, ownerUid, { role: 'partner', pids: [partnerId] }),
+        callableRequest({ partnerId, decision: 'approve' }, ownerUid, {
+          role: 'partner',
+          pids: [partnerId],
+        }),
       ),
     ).rejects.toMatchObject({ code: 'permission-denied' });
   });

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applyBps, assertPaise, paiseToRupeeString, rupeesToPaise, sumPaise } from '../../../src/core/utils/money';
+import {
+  applyBps,
+  assertPaise,
+  paiseToRupeeString,
+  rupeesToPaise,
+  sumPaise,
+} from '../../../src/core/utils/money';
 
 describe('money', () => {
   it('rejects non-integer or negative paise', () => {

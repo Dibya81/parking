@@ -33,16 +33,25 @@ export async function setUserStatus(uid: string, status: 'active' | 'suspended')
   await usersCol().doc(uid).set({ status }, { merge: true });
 }
 
-export async function recordUserConsent(uid: string, purpose: string, version: string): Promise<void> {
+export async function recordUserConsent(
+  uid: string,
+  purpose: string,
+  version: string,
+): Promise<void> {
   await usersCol()
     .doc(uid)
-    .set({ consents: { [purpose]: { version, at: FieldValue.serverTimestamp() } } }, { merge: true });
+    .set(
+      { consents: { [purpose]: { version, at: FieldValue.serverTimestamp() } } },
+      { merge: true },
+    );
 }
 
 /** FCM push tokens the driver/partner/attendant app registered for itself under its own devices subcollection. */
 export async function getUserDeviceTokens(uid: string): Promise<string[]> {
   const snap = await usersCol().doc(uid).collection('devices').get();
-  return snap.docs.map((d) => d.data().token as string | undefined).filter((t): t is string => Boolean(t));
+  return snap.docs
+    .map((d) => d.data().token as string | undefined)
+    .filter((t): t is string => Boolean(t));
 }
 
 export async function createUserNotification(
@@ -90,7 +99,13 @@ export async function anonymizeUserDoc(uid: string): Promise<void> {
   await usersCol()
     .doc(uid)
     .set(
-      { name: FieldValue.delete(), email: FieldValue.delete(), status: 'deleted', consents: {}, deletedAt: FieldValue.serverTimestamp() },
+      {
+        name: FieldValue.delete(),
+        email: FieldValue.delete(),
+        status: 'deleted',
+        consents: {},
+        deletedAt: FieldValue.serverTimestamp(),
+      },
       { merge: true },
     );
 }

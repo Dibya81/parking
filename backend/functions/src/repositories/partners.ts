@@ -1,5 +1,15 @@
-import { FieldValue, getFirestore, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
-import type { PartnerKycStatus, PartnerMemberRole, PartnerStatus, Sector } from '../../../shared/types';
+import {
+  FieldValue,
+  getFirestore,
+  type DocumentSnapshot,
+  type Transaction,
+} from 'firebase-admin/firestore';
+import type {
+  PartnerKycStatus,
+  PartnerMemberRole,
+  PartnerStatus,
+  Sector,
+} from '../../../shared/types';
 
 const partnersCol = () => getFirestore().collection('partners');
 
@@ -32,12 +42,21 @@ export async function createPartnerDoc(input: CreatePartnerInput): Promise<strin
 
 export async function setPartnerKyc(
   partnerId: string,
-  fields: { pan: string; gstin?: string; payout: unknown; filePaths: string[]; kycStatus: PartnerKycStatus },
+  fields: {
+    pan: string;
+    gstin?: string;
+    payout: unknown;
+    filePaths: string[];
+    kycStatus: PartnerKycStatus;
+  },
 ): Promise<void> {
   await partnersCol().doc(partnerId).set(fields, { merge: true });
 }
 
-export async function setPartnerKycStatus(partnerId: string, kycStatus: PartnerKycStatus): Promise<void> {
+export async function setPartnerKycStatus(
+  partnerId: string,
+  kycStatus: PartnerKycStatus,
+): Promise<void> {
   await partnersCol().doc(partnerId).set({ kycStatus }, { merge: true });
 }
 
@@ -58,10 +77,7 @@ export async function addPartnerMember(
     .set({ role, invitedBy, createdAt: FieldValue.serverTimestamp() });
 }
 
-export async function getPartnerMember(
-  partnerId: string,
-  uid: string,
-): Promise<DocumentSnapshot> {
+export async function getPartnerMember(partnerId: string, uid: string): Promise<DocumentSnapshot> {
   return partnersCol().doc(partnerId).collection('members').doc(uid).get();
 }
 
@@ -80,8 +96,16 @@ export async function listPartnerMemberUids(partnerId: string): Promise<string[]
  * lines) remains the audited source of truth, this is just a cheap
  * cache so payoutRun doesn't have to scan the whole ledger every night.
  */
-export function adjustPartnerPayableBalance(tx: Transaction, partnerId: string, deltaPaise: number): void {
-  tx.set(partnersCol().doc(partnerId), { payableBalancePaise: FieldValue.increment(deltaPaise) }, { merge: true });
+export function adjustPartnerPayableBalance(
+  tx: Transaction,
+  partnerId: string,
+  deltaPaise: number,
+): void {
+  tx.set(
+    partnersCol().doc(partnerId),
+    { payableBalancePaise: FieldValue.increment(deltaPaise) },
+    { merge: true },
+  );
 }
 
 export async function listPartnersWithPayableBalance() {

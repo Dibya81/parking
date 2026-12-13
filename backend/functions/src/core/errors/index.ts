@@ -51,7 +51,10 @@ export class NilluError extends Error {
   }
 
   toHttpsError(): HttpsError {
-    return new HttpsError(HTTPS_STATUS[this.code], this.message, { code: this.code, ...this.details });
+    return new HttpsError(HTTPS_STATUS[this.code], this.message, {
+      code: this.code,
+      ...this.details,
+    });
   }
 }
 

@@ -12,7 +12,10 @@ import { isAllowedPhoneNumber, isDisposableEmail } from '../../core/auth/validat
 export const onBeforeUserCreated = beforeUserCreated({ region: REGION }, (event) => {
   const user = event.data;
   if (!isAllowedPhoneNumber(user?.phoneNumber)) {
-    throw new HttpsError('invalid-argument', 'Only Indian (+91) phone numbers are supported at launch');
+    throw new HttpsError(
+      'invalid-argument',
+      'Only Indian (+91) phone numbers are supported at launch',
+    );
   }
   if (isDisposableEmail(user?.email)) {
     throw new HttpsError('invalid-argument', 'Disposable email addresses are not allowed');
