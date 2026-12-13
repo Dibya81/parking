@@ -6,6 +6,7 @@ import {
   latLngSchema,
   paiseSchema,
   plateInputSchema,
+  signedQuoteSchema,
   vehicleTypeSchema,
 } from './common';
 
@@ -41,11 +42,7 @@ export const getQuoteSchema = z
 
 export const createBookingSchema = z
   .object({
-    lotId: idSchema,
-    vehicleType: vehicleTypeSchema,
-    startAt: isoDateTimeSchema,
-    endAt: isoDateTimeSchema,
-    quoteId: idSchema,
+    quote: signedQuoteSchema,
     vehicleId: idSchema.optional(),
     plate: plateInputSchema.optional(),
     idempotencyKey: idempotencyKeySchema,
@@ -65,6 +62,15 @@ export const extendBookingSchema = z
   .object({
     bookingId: idSchema,
     newEndAt: isoDateTimeSchema,
+  })
+  .strict();
+
+export const confirmExtensionPaymentSchema = z
+  .object({
+    bookingId: idSchema,
+    razorpayOrderId: z.string().min(1),
+    razorpayPaymentId: z.string().min(1),
+    razorpaySignature: z.string().min(1),
   })
   .strict();
 

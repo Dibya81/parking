@@ -3,8 +3,15 @@ import { defineSecret } from 'firebase-functions/params';
 /** Cloud Functions and Firestore region, fixed per the build guide (Section 03). */
 export const REGION = 'asia-south1';
 
-/** True when running under `firebase emulators:*`. */
-export const isEmulator = process.env.FUNCTIONS_EMULATOR === 'true';
+/**
+ * True when running under `firebase emulators:*`. `FUNCTIONS_EMULATOR` is
+ * only set by the Functions Framework process itself (a real HTTP call
+ * into the emulator); integration tests invoke a callable's handler
+ * directly in-process instead, so also check for the Firestore emulator
+ * host var, which `firebase emulators:exec` sets for every child process.
+ */
+export const isEmulator =
+  process.env.FUNCTIONS_EMULATOR === 'true' || !!process.env.FIRESTORE_EMULATOR_HOST;
 
 /**
  * Section 11: "Start in monitor mode, then enforce on all callable
@@ -23,6 +30,8 @@ export const passSigningPrivateKey = defineSecret('PASS_SIGNING_PRIVATE_KEY');
 export const devicePepper = defineSecret('DEVICE_KEY_PEPPER');
 export const smsApiKey = defineSecret('MSG91_API_KEY');
 export const mapsApiKey = defineSecret('MAPS_API_KEY');
+/** HMAC key for signing getQuote's short-lived quotes (Section 08). */
+export const quoteSigningSecret = defineSecret('QUOTE_SIGNING_SECRET');
 
 /**
  * Policy defaults from Section 14 ("Decisions for the founder"). Every one
@@ -54,6 +63,10 @@ export const policyDefaults = {
   supportRefundLimitPaise: 50_000,
   /** Idempotency key TTL, in hours. */
   idempotencyTtlHours: 24,
+  /** How long a signed getQuote result stays valid for createBooking, in minutes. */
+  quoteTtlMinutes: 5,
+  /** Longest booking duration getQuote/createBooking will price, in minutes. */
+  maxBookingDurationMinutes: 30 * 24 * 60,
 } as const;
 
 export type PolicyDefaults = typeof policyDefaults;

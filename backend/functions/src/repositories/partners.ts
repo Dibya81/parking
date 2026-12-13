@@ -1,4 +1,4 @@
-import { FieldValue, getFirestore, type DocumentSnapshot } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
 import type { PartnerKycStatus, PartnerMemberRole, PartnerStatus, Sector } from '../../../shared/types';
 
 const partnersCol = () => getFirestore().collection('partners');
@@ -67,4 +67,23 @@ export async function getPartnerMember(
 
 export async function removePartnerMember(partnerId: string, uid: string): Promise<void> {
   await partnersCol().doc(partnerId).collection('members').doc(uid).delete();
+}
+
+export async function listPartnerMemberUids(partnerId: string): Promise<string[]> {
+  const snap = await partnersCol().doc(partnerId).collection('members').get();
+  return snap.docs.map((d) => d.id);
+}
+
+/**
+ * `payableBalancePaise` is a materialized running total of what the
+ * partner is currently owed -- the ledger (partner_payable:{partnerId}
+ * lines) remains the audited source of truth, this is just a cheap
+ * cache so payoutRun doesn't have to scan the whole ledger every night.
+ */
+export function adjustPartnerPayableBalance(tx: Transaction, partnerId: string, deltaPaise: number): void {
+  tx.set(partnersCol().doc(partnerId), { payableBalancePaise: FieldValue.increment(deltaPaise) }, { merge: true });
+}
+
+export async function listPartnersWithPayableBalance() {
+  return partnersCol().where('payableBalancePaise', '>', 0).get();
 }

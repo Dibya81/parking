@@ -1,5 +1,6 @@
-import { FieldValue, getFirestore, type DocumentSnapshot } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, type DocumentSnapshot, type QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import type { GateMode, LotStatus, Sector, VehicleType } from '../../../shared/types';
+import type { RateSlab } from '../domain/pricing/computePrice';
 
 const lotsCol = () => getFirestore().collection('lots');
 
@@ -40,15 +41,6 @@ export async function setLotStatus(lotId: string, status: LotStatus): Promise<vo
   await lotsCol().doc(lotId).set({ status }, { merge: true });
 }
 
-interface RateSlab {
-  firstBlockMinutes: number;
-  firstBlockPaise: number;
-  perHourPaise: number;
-  dailyCapPaise: number;
-  daysOfWeek?: number[];
-  timeWindow?: { open: string; close: string };
-}
-
 export async function setLotPricing(
   lotId: string,
   rules: ReadonlyArray<{ vehicleType: VehicleType; slab: RateSlab }>,
@@ -74,4 +66,30 @@ export async function addLotClosure(
   const ref = lotsCol().doc(lotId).collection('closures').doc();
   await ref.set({ ...input, createdAt: FieldValue.serverTimestamp() });
   return ref.id;
+}
+
+/**
+ * Runs one Firestore range query per geohash prefix range (Section 08's
+ * geofire-common fan-out) and returns every live lot found across all of
+ * them, deduplicated. Callers still need to filter the superset by actual
+ * distance -- these ranges are rectangular, not circular.
+ */
+export async function queryLiveLotsInGeohashRanges(
+  ranges: ReadonlyArray<[string, string]>,
+): Promise<QueryDocumentSnapshot[]> {
+  const snapshots = await Promise.all(
+    ranges.map(([start, end]) =>
+      lotsCol()
+        .where('status', '==', 'live')
+        .orderBy('geo.geohash')
+        .startAt(start)
+        .endAt(end)
+        .get(),
+    ),
+  );
+  const seen = new Map<string, QueryDocumentSnapshot>();
+  for (const snap of snapshots) {
+    for (const doc of snap.docs) seen.set(doc.id, doc);
+  }
+  return Array.from(seen.values());
 }

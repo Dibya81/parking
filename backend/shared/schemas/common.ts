@@ -20,6 +20,8 @@ export const sectorSchema = z.enum(['mall', 'mlcp', 'metro', 'office', 'apartmen
 
 export const gateModeSchema = z.enum(['qr', 'anpr', 'manual', 'fastag']);
 
+export const deviceKindSchema = z.enum(['anpr_camera', 'fastag_reader']);
+
 export const latLngSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
@@ -36,3 +38,27 @@ export const paginationSchema = z.object({
   cursor: z.string().optional(),
   limit: z.number().int().min(1).max(100).optional(),
 });
+
+const priceLineSchema = z.object({ label: z.string(), amountPaise: paiseSchema }).strict();
+
+export const priceBreakdownSchema = z
+  .object({ lines: z.array(priceLineSchema), totalPaise: paiseSchema })
+  .strict();
+
+/**
+ * getQuote returns this whole, signed object (Section 08: quotes are a
+ * stateless signed token, never persisted). createBooking must receive it
+ * back in full so the server can re-verify the signature without a lookup.
+ */
+export const signedQuoteSchema = z
+  .object({
+    quoteId: idSchema,
+    lotId: idSchema,
+    vehicleType: vehicleTypeSchema,
+    startAt: isoDateTimeSchema,
+    endAt: isoDateTimeSchema,
+    breakdown: priceBreakdownSchema,
+    expiresAt: isoDateTimeSchema,
+    signature: z.string().min(1),
+  })
+  .strict();

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { gateModeSchema, idSchema, paiseSchema, sectorSchema, vehicleTypeSchema } from './common';
+import { deviceKindSchema, gateModeSchema, idSchema, paiseSchema, sectorSchema, vehicleTypeSchema } from './common';
 
 export const startOnboardingSchema = z
   .object({
@@ -112,6 +112,7 @@ export const registerDeviceSchema = z
   .object({
     lotId: idSchema,
     vendor: z.string().min(1).max(80),
+    kind: deviceKindSchema,
   })
   .strict();
 
@@ -128,6 +129,7 @@ export const createPassPlanSchema = z
 
 export const getStatementSchema = z
   .object({
+    partnerId: idSchema,
     month: z.string().regex(/^\d{4}-\d{2}$/, 'month must be YYYY-MM'),
   })
   .strict();

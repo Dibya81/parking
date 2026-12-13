@@ -31,6 +31,14 @@ service cloud.firestore {
       return signedIn() && role() == 'partner' && partnerId in partnerPids();
     }
 
+    function isPartnerMemberOfLot(lotId) {
+      return isPartnerMember(get(/databases/$(database)/documents/lots/$(lotId)).data.partnerId);
+    }
+
+    function isAttendantForLot(lotId) {
+      return signedIn() && role() == 'attendant' && lotId in request.auth.token.lots;
+    }
+
     // users/{uid}: profile, vehicles, devices, notifications (Section 06).
     match /users/{uid} {
       allow get: if isOwner(uid) || isAdmin();
@@ -104,8 +112,125 @@ service cloud.firestore {
       }
     }
 
+    // bookings/{bookingId}: the driver who made it (or an admin) can read
+    // it; every status change is server-only (non-negotiable rules).
+    match /bookings/{bookingId} {
+      allow get: if isOwner(resource.data.driverUid)
+        || isPartnerMember(resource.data.partnerId)
+        || isAdmin();
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // payments/{paymentId}: never exposed to any client directly -- the
+    // booking doc's own fields (status, razorpayOrderId) are what the
+    // driver app shows; this collection exists purely for idempotent
+    // webhook/confirm bookkeeping and finance (Section 06).
+    match /payments/{paymentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // refunds/{refundId}: the driver can see their own refund's status;
+    // amounts and decisions are always server-written.
+    match /refunds/{refundId} {
+      allow get: if isAdmin(); // driver-side refund visibility is read off bookings/{id} for now
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // ledger/{entryId}: finance-scope admins only. Immutable (no update/delete rule needed, write is false).
+    match /ledger/{entryId} {
+      allow get, list: if isAdmin();
+      allow write: if false;
+    }
+
+    // idempotency/{key}: internal bookkeeping only, never read by any client.
+    match /idempotency/{key} {
+      allow read, write: if false;
+    }
+
+    // passes/{passId}: the driver who owns the booking, the lot's attendant
+    // (for scanPass verification) and admin can read; always server-written.
+    match /passes/{passId} {
+      allow get: if isOwner(resource.data.driverUid)
+        || isAttendantForLot(resource.data.lotId)
+        || isAdmin();
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // devices/{deviceId}: the owning partner and admin can read; the raw
+    // key is only ever returned once, from registerDevice/rotateDeviceKey.
+    match /devices/{deviceId} {
+      allow get: if isPartnerMember(resource.data.partnerId) || isAdmin();
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // shifts/{shiftId}: the attendant who opened it, the lot's partner and
+    // admin can read; always server-written.
+    match /shifts/{shiftId} {
+      allow get: if isOwner(resource.data.attendantUid)
+        || isPartnerMemberOfLot(resource.data.lotId)
+        || isAdmin();
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // walkIns/{walkInId}: the attendant who recorded it, the lot's partner
+    // and admin can read; always server-written.
+    match /walkIns/{walkInId} {
+      allow get: if isOwner(resource.data.attendantUid)
+        || isPartnerMemberOfLot(resource.data.lotId)
+        || isAdmin();
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // gateEvents/{eventId}: the lot's partner and admin can read (audit
+    // trail); always server-written, including ANPR ingest and offline sync.
+    match /gateEvents/{eventId} {
+      allow get: if isPartnerMemberOfLot(resource.data.lotId) || isAdmin();
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // payouts/{payoutId}: the paid-out partner and admin/finance can read;
+    // always server-written by the nightly payoutRun.
+    match /payouts/{payoutId} {
+      allow get: if isPartnerMember(resource.data.partnerId) || isAdmin();
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // disputes/{disputeId}: the driver who raised it and admin can read;
+    // created by raiseDispute, resolved only by resolveDispute.
+    match /disputes/{disputeId} {
+      allow get: if isOwner(resource.data.driverUid) || isAdmin();
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // auditLog/{entryId}: admin only -- a record of every admin action.
+    match /auditLog/{entryId} {
+      allow get, list: if isAdmin();
+      allow write: if false;
+    }
+
+    // stats/{dayKey}: admin ops dashboard counters only.
+    match /stats/{dayKey} {
+      allow get, list: if isAdmin();
+      allow write: if false;
+    }
+
+    // rateLimits/{key}: internal bookkeeping only, never read by any client.
+    match /rateLimits/{key} {
+      allow read, write: if false;
+    }
+
     // Everything else is built out collection by collection in later
-    // phases (bookings, payments, ledger, ...). Until then: deny.
+    // phases (notifications, payouts, disputes, ...). Until then: deny.
     match /{document=**} {
       allow read, write: if false;
     }
