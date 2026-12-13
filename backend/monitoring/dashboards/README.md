@@ -1,3 +1,0 @@
-# dashboards
-
-Cloud Monitoring dashboards.
