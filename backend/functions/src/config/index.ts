@@ -6,6 +6,14 @@ export const REGION = 'asia-south1';
 /** True when running under `firebase emulators:*`. */
 export const isEmulator = process.env.FUNCTIONS_EMULATOR === 'true';
 
+/**
+ * Section 11: "Start in monitor mode, then enforce on all callable
+ * functions... once all five apps send tokens." Flipped to true in
+ * Phase 10 once the front ends (Phase 11) actually send App Check tokens;
+ * enforcing earlier would lock out the emulator-based test suite.
+ */
+export const enforceAppCheck = false;
+
 // Secret Manager-backed values (Section 11). Never read directly from
 // process.env outside the emulator; always go through these.
 export const razorpayKeyId = defineSecret('RAZORPAY_KEY_ID');

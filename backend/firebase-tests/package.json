@@ -1,0 +1,13 @@
+{
+  "name": "@nillu/firebase-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Security rules tests: one case per role x collection x read/write (Section 11, Section 16).",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "4.0.1",
+    "vitest": "5.1.2"
+  }
+}
