@@ -73,8 +73,39 @@ service cloud.firestore {
       }
     }
 
+    // lots/{lotId}: public can browse live lots; partner members and admin
+    // can see their own lot regardless of status (Section 06/11).
+    match /lots/{lotId} {
+      allow get: if resource.data.status == 'live'
+        || isPartnerMember(resource.data.partnerId)
+        || isAdmin();
+      allow list: if false;
+      allow write: if false;
+
+      // Pricing is public once the lot is live (drivers need it for
+      // quotes); closures are visible to the partner and admin only.
+      match /pricing/{ruleId} {
+        allow get, list: if get(/databases/$(database)/documents/lots/$(lotId)).data.status == 'live'
+          || isPartnerMember(get(/databases/$(database)/documents/lots/$(lotId)).data.partnerId)
+          || isAdmin();
+        allow write: if false;
+      }
+
+      match /closures/{closureId} {
+        allow get, list: if isPartnerMember(get(/databases/$(database)/documents/lots/$(lotId)).data.partnerId)
+          || isAdmin();
+        allow write: if false;
+      }
+
+      // Inventory is never read directly by any client (Section 06: server
+      // only) -- availability is always served through getQuote/search.
+      match /inventory/{dayKey} {
+        allow read, write: if false;
+      }
+    }
+
     // Everything else is built out collection by collection in later
-    // phases (bookings, lots, payments, ledger, ...). Until then: deny.
+    // phases (bookings, payments, ledger, ...). Until then: deny.
     match /{document=**} {
       allow read, write: if false;
     }

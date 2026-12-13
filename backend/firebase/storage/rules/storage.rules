@@ -1,9 +1,32 @@
 rules_version = '2';
 
-// Phase 0: default-deny skeleton. Paths are opened explicitly per Section 11
-// of the build guide (kyc/, lots/{lotId}/photos, gate/, invoices/).
+// Paths are opened explicitly per Section 11 of the build guide.
 service firebase.storage {
   match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == 'admin';
+    }
+
+    // kyc/{partnerId}/...: written only via a Cloud-Function-issued signed
+    // URL (which bypasses these rules), never by a direct client write.
+    // Only admins may read KYC documents directly through the SDK.
+    match /kyc/{partnerId}/{fileName} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // lots/{lotId}/photos/...: public once the lot is live (so the Storage
+    // SDK's getDownloadURL works for drivers browsing search results);
+    // writes go through a Cloud Function, same reasoning as kyc/ above.
+    match /lots/{lotId}/photos/{fileName} {
+      allow read: if firestore.get(/databases/(default)/documents/lots/$(lotId)).data.status == 'live';
+      allow write: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

@@ -13,8 +13,17 @@ export const startOnboardingSchema = z
   })
   .strict();
 
+export const getKycUploadUrlSchema = z
+  .object({
+    partnerId: idSchema,
+    fileName: z.string().min(1).max(200),
+    contentType: z.enum(['application/pdf', 'image/jpeg']),
+  })
+  .strict();
+
 export const submitKycSchema = z
   .object({
+    partnerId: idSchema,
     pan: z.string().regex(/^[A-Z]{5}[0-9]{4}[A-Z]$/, 'invalid PAN format'),
     gstin: z
       .string()
@@ -33,12 +42,13 @@ const capacitySchema = z.object({ car: z.number().int().min(0), bike: z.number()
 
 export const createLotSchema = z
   .object({
+    partnerId: idSchema,
     name: z.string().min(2).max(200),
     address: z.string().min(2).max(300),
     geo: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
     sector: sectorSchema,
     capacity: capacitySchema,
-    bookableShareBps: z.number().int().min(0).max(10_000),
+    bookableShareBps: z.number().int().min(0).max(10_000).optional(),
     hours: hoursSchema,
     gateMode: gateModeSchema,
   })

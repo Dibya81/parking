@@ -1,10 +1,48 @@
 import { FieldValue, getFirestore, type DocumentSnapshot } from 'firebase-admin/firestore';
-import type { PartnerMemberRole } from '../../../shared/types';
+import type { PartnerKycStatus, PartnerMemberRole, PartnerStatus, Sector } from '../../../shared/types';
 
 const partnersCol = () => getFirestore().collection('partners');
 
 export async function getPartnerDoc(partnerId: string): Promise<DocumentSnapshot> {
   return partnersCol().doc(partnerId).get();
+}
+
+export interface CreatePartnerInput {
+  legalName: string;
+  sector: Sector;
+  contact: { name: string; phone: string; email?: string };
+  commissionBps: number;
+}
+
+export async function createPartnerDoc(input: CreatePartnerInput): Promise<string> {
+  const ref = partnersCol().doc();
+  await ref.set({
+    legalName: input.legalName,
+    sector: input.sector,
+    contact: input.contact,
+    kycStatus: 'pending' satisfies PartnerKycStatus,
+    status: 'onboarding' satisfies PartnerStatus,
+    gstin: null,
+    commissionBps: input.commissionBps,
+    razorpayAccountId: null,
+    createdAt: FieldValue.serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function setPartnerKyc(
+  partnerId: string,
+  fields: { pan: string; gstin?: string; payout: unknown; filePaths: string[]; kycStatus: PartnerKycStatus },
+): Promise<void> {
+  await partnersCol().doc(partnerId).set(fields, { merge: true });
+}
+
+export async function setPartnerKycStatus(partnerId: string, kycStatus: PartnerKycStatus): Promise<void> {
+  await partnersCol().doc(partnerId).set({ kycStatus }, { merge: true });
+}
+
+export async function setPartnerStatus(partnerId: string, status: PartnerStatus): Promise<void> {
+  await partnersCol().doc(partnerId).set({ status }, { merge: true });
 }
 
 export async function addPartnerMember(
